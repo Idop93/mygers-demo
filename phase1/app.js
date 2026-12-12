@@ -1,5 +1,5 @@
 /* MyGers Matchday Countdown, phase 1 preview.
-   Match data is real (data.js, from Sportmonks). Fans, their answers, results after the match
+   Match data is real (data.js). Fans, their answers, results after the match
    and every club number are made up for the demo. */
 (function () {
   const M = window.MATCH, R = M.rangers, H = M.opp, P = M.players, OID = M.fixture.oppId, X = M.x, RS = X.rStats, HS = X.hStats;
@@ -115,7 +115,7 @@
       <div class="k" style="margin-top:10px">Hibs · ${H.goals} goals</div><div class="mini-chart">${bars(H.scoringMinutes, '#8e97a6')}</div>
 </div>`;
   };
-  const teamNews = () => `<div class="card"><div class="k">Team news · out injured</div><div class="row2"><span>Rangers</span><b>${R.out.join(', ')}</b></div><div class="row2"><span>Hibs</span><b>${H.out.slice(0, 5).join(', ')}</b></div><div class="sub" style="margin-top:6px">From the data provider's injury list. Line-ups come about an hour before kick-off.</div></div>`;
+  const teamNews = () => `<div class="card"><div class="k">Team news · out injured</div><div class="row2"><span>Rangers</span><b>${R.out.join(', ')}</b></div><div class="row2"><span>Hibs</span><b>${H.out.slice(0, 5).join(', ')}</b></div><div class="sub" style="margin-top:6px">Line-ups come about an hour before kick-off.</div></div>`;
 
   /* ---------- the made-up result used after the match ---------- */
   const RESULT = { rangers: 2, opp: 1, goals: [{ m: 23, who: 'Naderi', us: true }, { m: 58, who: 'Boyle', us: false }, { m: 81, who: 'Gassama', us: true }] };
@@ -177,8 +177,8 @@
       } },
 
     { ch: 'in', title: 'Onboarding: their legend and their player', tags: ['real', 'fake'],
-      note: 'The legend picks whose message the fan gets on matchday. The favourite player comes from the current squad (real photos and numbers from the data provider) and is followed all season.',
-      club: 'The legends who have agreed to record, the squad from the data provider', logged: 'Legend, favourite player',
+      note: 'The legend picks whose message the fan gets on matchday. The favourite player comes from the current squad (real photos and numbers) and is followed all season.',
+      club: 'The legends who have agreed to record, the current squad', logged: 'Legend, favourite player',
       render: (p) => {
         const legends = ['McCoist', 'Laudrup', 'McGregor'];
         const squad = [37538366, 37337029, 2158212];
@@ -242,7 +242,7 @@
 
     { ch: 'md2', title: 'Their call: score and first scorer', tags: ['real', 'fake'],
       note: 'A free prediction: score and first scorer. The scorer chips are the real current squad. No odds, no stakes. "Can\'t call it" counts as an answer.',
-      club: 'Squad from the data provider', logged: 'The call and the first scorer',
+      club: 'The current squad', logged: 'The call and the first scorer',
       render: (p) => `${gersHead('Matchday-2 · Cup final', 2)}<div class="body">${togo(2, p)}
         <div class="say">Game on. It starts with your call.</div><div class="ask">How does Sunday finish?</div>
         <div class="card score"><div><img src="${crest(62)}" class="crestimg" alt=""> Rangers<div class="box">${p.call[0]}</div></div><span style="color:#9aa3b2">–</span><div><img src="${crest(OID)}" class="crestimg" alt=""> Hibs<div class="box">${p.call[1]}</div></div></div>
@@ -251,7 +251,7 @@
         <div class="sub">Naderi has ${P[37538366].goals} league goals this season, Kelsy ${P[37567226].goals}.</div></div>${gersFoot()}` },
 
     { ch: 'md2', title: 'Their pick: one card, chosen for this fan', tags: ['real'],
-      note: 'Gers picks one card through a tool and only says why. Every number comes from the data file built from the data provider; Gers never types a fact. Calum gets the numbers, Aileen her player, Jim the history.',
+      note: 'Gers picks one card through a tool and only says why. Every number comes from the match data; Gers never types a fact. Calum gets the numbers, Aileen her player, Jim the history.',
       club: 'Card templates on or off', logged: 'Pick shown, opened, why picked',
       render: (p) => {
         const intro = { numbers: "You're into the analytics, so here's Rangers v Hibs in numbers.", players: `${favP(p).name.split(' ').slice(-1)[0]} is your favourite player, so here's how he's doing.`, history: "You love the history, so here's this fixture over the years." }[p.pick];
@@ -350,7 +350,7 @@
 
     { ch: 'md', title: 'Matchday: "Your Sunday" first', tags: ['fake', 'club'],
       note: 'Matchday opens with the fan\'s own plan from Matchday-2 and a one-tap "still on?". Kick-off in the fan\'s time zone. Then 2–3 behind-the-scenes clips the club films (placeholders here).',
-      club: 'Kick-off and venue from the data provider; 4–5 clips per match', logged: 'Still on, changed, played, watched to the end',
+      club: 'Kick-off and venue from the match calendar; 4–5 clips per match', logged: 'Still on, changed, played, watched to the end',
       render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final · today ${p.tz === 'UK' ? '15:00' : '10:00'}</div></div>
         <div class="card"><div class="k">Your Sunday</div><div class="row2"><span>Where</span><b>${p.plans.where}</b></div><div class="row2"><span>With</span><b>${p.plans.with}</b></div><div class="row2"><span>Kick-off</span><b>${kickFor(p)}</b></div></div>
@@ -368,7 +368,7 @@
 
     { ch: 'after', title: 'The next morning: match cards on top', tags: ['real', 'fake'],
       note: 'Nothing arrives on match night. The next morning the fan sees up to 2 match cards, matched to how deep they go, with Gers waiting below. The match has not been played yet, so this result is an example.',
-      club: 'Result and events from the data provider', logged: 'Opened, cards read, full report tapped',
+      club: 'Result and match events', logged: 'Opened, cards read, full report tapped',
       render: (p) => {
         const story = `<div class="card"><div class="kb">Match story <span class="example">example result</span></div>
           <div class="tl"><div class="ln"></div>${RESULT.goals.map((g) => `<div class="ev" style="left:${(g.m / 95) * 100}%"><span>${g.m}'</span><i class="${g.us ? '' : 'opp'}">G</i></div>`).join('')}</div>
@@ -412,14 +412,13 @@
   const state = { persona: 'calum', step: 0, sub: null };
   const subHead = (small, title) => `<div class="ph-h bar"><button class="sback" data-unsub aria-label="Back">${backIc}</button><div class="t"><small>${small}</small><b>${title}</b></div></div>`;
   const SUBS = {
-    squad: (p) => `${subHead('Getting to know you', 'The Rangers squad')}<div class="body"><div class="sub">Pick anyone in the current squad. ${X.squad.length} players, from the data provider.</div>
+    squad: (p) => `${subHead('Getting to know you', 'The Rangers squad')}<div class="body"><div class="sub">Pick anyone in the current squad. ${X.squad.length} players.</div>
       <div class="squad" data-single>${X.squad.map((x) => `<button class="sq ${x.id === p.fav ? 'on' : ''}"><img src="${photo(x.id)}" alt=""><b>${x.name.split(' ').slice(-1)[0]}</b><small>#${x.num ?? '–'} · ${x.pos}</small></button>`).join('')}</div>
       <button class="btn" data-unsub>Done</button></div>`,
     numbers: (p) => `${subHead('Matchday-2 · See it all', 'Rangers v Hibs in numbers')}<div class="body">${numbersCard()}
       <div class="card"><div class="k">The season so far</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-top:6px"><span class="kb">Rangers</span><span class="k">Hibs</span></div>
       ${cmp('League position', RT.pos, HT.pos, 70)}${cmp('Points', RT.pts, HT.pts)}${cmp('Wins', RS.won, HS.won)}${cmp('Goals scored', RT.gf, HT.gf)}${cmp('Goals conceded', RT.ga, HT.ga)}${cmp('Expected goals (xG)', R.xg, H.xg)}${cmp('Clean sheets', R.cleanSheets, H.cleanSheets)}</div>
-      <div class="card"><div class="k">Recent form, league</div><div class="row2"><span>Rangers</span>${form(M.recent[62].slice(0, 5).map((x) => x.r))}</div><div class="row2"><span>Hibs</span>${form(M.recent.opp.slice(0, 5).map((x) => x.r))}</div></div>
-      <div class="sub">Scottish Premiership data from the data provider.</div></div>`,
+      <div class="card"><div class="k">Recent form, league</div><div class="row2"><span>Rangers</span>${form(M.recent[62].slice(0, 5).map((x) => x.r))}</div><div class="row2"><span>Hibs</span>${form(M.recent.opp.slice(0, 5).map((x) => x.r))}</div></div></div>`,
     player: (p) => {
       const x = favP(p), s = PS(p.fav), q = SQ[p.fav] || {};
       return `${subHead('Matchday-2 · See it all', x.name)}<div class="body">${playerCard(p.fav, 'Your favourite player')}
@@ -430,7 +429,7 @@
     history: (p) => `${subHead('Matchday-2 · See it all', 'Rangers v Hibs since 2005')}<div class="body">${historyCard()}
       <div class="card"><div class="k">Home and away</div><div class="row2"><span>Rangers at home · ${homeRec.n}</span><b>W${homeRec.w} D${homeRec.d} L${homeRec.l}</b></div><div class="row2"><span>Rangers away · ${awayRec.n}</span><b>W${awayRec.w} D${awayRec.d} L${awayRec.l}</b></div><div class="row2"><span>Goals</span><b>Rangers ${goalsFor}, Hibs ${goalsAg}</b></div></div>
       <div class="card"><div class="k">The last ten meetings</div>${A.slice(0, 10).map((x) => `<div class="row2"><span>${fmtDate(x.date)}${x.comp === 'Premiership' ? '' : ' · ' + x.comp}</span><b>${score(x)}</b></div>`).join('')}</div>
-      <div class="sub">League, Scottish Cup and play-off meetings in the data provider's records.</div></div>`,
+      <div class="sub">League, Scottish Cup and play-off meetings since 2005.</div></div>`,
   };
   const fromHash = () => {
     const [pp, ss] = location.hash.replace('#', '').split('/');
@@ -457,7 +456,7 @@
     const tagTxt = { real: 'Real match data', fake: 'Made-up fan', club: 'Club content placeholder' };
     $('#note').innerHTML = `<div class="when">${CH[s.ch]} · ${CHDATE[s.ch]} · ${p.name}</div><h2>${s.title}</h2><p>${s.note}</p>
       ${s.tags.map((x) => `<span class="tag ${x}">${tagTxt[x]}</span>`).join('')}
-      <dl><dt>Club setting</dt><dd>${s.club}</dd><dt>Logged</dt><dd>${s.logged}</dd><dt>Match data</dt><dd>Premier Sports Cup final, Rangers v Hibs, Sun 13 Dec, 15:00 UK, Hampden Park (date, venue and kick-off as announced by the SPFL). Table, form, squads, player numbers, injuries and head-to-heads from Sportmonks (league data), pulled ${fmtDate(M.pulledAt)}.</dd></dl>`;
+      <dl><dt>Club setting</dt><dd>${s.club}</dd><dt>Logged</dt><dd>${s.logged}</dd><dt>Match data</dt><dd>Premier Sports Cup final, Rangers v Hibs, Sun 13 Dec, 15:00 UK, Hampden Park. Table, form, squads, player numbers, injuries and head-to-heads are real, as of ${fmtDate(M.pulledAt)}.</dd></dl>`;
   }
   function draw() {
     const s = STEPS[state.step], p = PERSONAS[state.persona];
