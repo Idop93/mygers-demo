@@ -145,7 +145,7 @@
     { ch: 'in', title: 'Meeting Gers for the first time', tags: ['fake'],
       note: 'A proper hello. Gers says who it is and what it will do, and that it is an AI in beta that can get things wrong. Fans can skip anything.',
       club: 'The agent\'s name and voice, the AI line', logged: 'Welcome seen',
-      render: (p) => `<div class="body" style="padding-top:16px"><div class="welcome"><img src="img/gers.png" alt="Gers" class="wlogo"><small>YOU'RE IN, ${p.name.toUpperCase()}</small><b>Welcome to MyGers</b></div>
+      render: (p) => `<div class="body" style="padding-top:16px"><div class="welcome"><span class="mgl" aria-hidden="true"><img src="img/gers.png" alt=""></span><small>YOU'RE IN, ${p.name.toUpperCase()}</small><b>Welcome to MyGers</b></div>
         <div class="h" style="font-size:20px">I'm Gers. Good to meet you.</div>
         <div class="say" style="font-size:15px">I'll be with you before every match: getting you ready two days out, picking what you'll want to see, and asking how it went after the final whistle.</div>
         <div class="say" style="font-size:15px">First, I'd like to get to know you a bit, so every countdown feels like yours. Tap, type, or skip anything you'd rather not say.</div>

@@ -195,8 +195,12 @@ body.menu .drawer{transform:none}body.menu .chscrim{display:block}
 .video.photo{background:linear-gradient(180deg,rgba(0,50,160,.15) 30%,rgba(6,18,48,.92)),var(--bg) center/cover}
 .pcard .ic{color:var(--blue)}.pcard.on .ic{color:#fff}
 /* round 3: Gers logo, legend intro, squad picker, sub-page back */
-.welcome{padding-top:22px}
-.welcome .wlogo{display:block;width:76px;height:76px;border-radius:38px;margin:0 auto 12px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+/* welcome card as in the design (A2 Onboarding), scaled 1.3x to this phone */
+.welcome{background:#0032a0;border-radius:26px;padding:23px 21px 21px;display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.welcome .mgl{width:130px;height:130px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,50,160,.3)}
+.welcome .mgl img{width:108%;height:108%;max-width:none;object-fit:contain;display:block}
+.welcome small{font-size:13.6px;color:#ffd84a}
+.welcome b{font-size:24.7px;line-height:1.22;margin-top:0}
 .legend-intro{text-align:center;padding:6px 4px 2px}
 .legend-intro small{color:var(--blue);font-weight:800;letter-spacing:.14em;font-size:11.5px}
 .legend-intro b{display:block;font-size:22px;line-height:1.2;margin:4px 0}
