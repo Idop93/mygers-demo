@@ -53,7 +53,7 @@
     ['Matchday-2 · Kick-off video', 'keep', '88% watched to the end; 6% skipped to "watch later"'],
     ['Matchday-1 · Your player', 'keep', '81% opened; picked for 28% of fans'],
     ['Matchday-1 · When the goals come', 'keep', '74% opened; analytics fans open it 2 in 3 times'],
-    ['Matchday · The squad arrives', 'keep', '79% watched to the end'],
+    ['Matchday · The squad leaves Ibrox', 'keep', '79% watched to the end'],
     ['Matchday-2 · Numbers card', 'keep', '"See it all" tapped by 31%'],
     ['Matchday-1 · History of this fixture', 'keep', 'Opened most between 07:00 and 09:00'],
     ['Matchday-2 · Quick-fire game', 'watch', '22% stop at question 3; 41 fans said it felt long'],
@@ -124,7 +124,7 @@
     Fans: () => `${head('Fans', 'Each fan the club invited. Profile and activity only: no predictions or game answers.')}
       <div class="kpis"><div class="kpi"><small>Fans</small><b>1,034</b><span>signed in</span></div><div class="kpi"><small>Glasgow area</small><b>61%</b><span></span></div><div class="kpi"><small>Rest of UK</small><b>30%</b><span></span></div><div class="kpi"><small>Abroad</small><b>9%</b><span>96 fans</span></div><div class="kpi"><small>Median age</small><b>38</b><span>from the member data</span></div><div class="kpi"><small>Joined by invite</small><b>1,140</b><span>from 2,310 sent</span></div></div>
       <div class="panel" style="margin-top:14px"><div class="tablewrap"><table><tr><th>Fan</th><th>Area</th><th>Main interest</th><th>Detail</th><th>Days finished</th><th>Gers chat</th><th>Group</th></tr>
-      ${FANS.map((f) => `<tr class="${f.star ? 'star' : ''}"><td>${f.name}${f.star ? ' ★' : ''}</td><td>${f.area}</td><td>${f.interest}</td><td>${f.detail}</td><td class="dots">${[0, 1, 2].map((i) => `<i class="${i < f.days ? 'on' : ''}"></i>`).join('')}</td><td>${f.gers}</td><td>${f.phase}</td></tr>`).join('')}</table></div><div class="sub" style="margin-top:10px">Showing 25 of 1,034. ★ The three fans from the fan's view.</div></div>`,
+      ${FANS.map((f) => `<tr class="${f.star ? 'star' : ''}"><td>${f.name}${f.star ? ' · in the fan view' : ''}</td><td>${f.area}</td><td>${f.interest}</td><td>${f.detail}</td><td class="dots">${[0, 1, 2].map((i) => `<i class="${i < f.days ? 'on' : ''}"></i>`).join('')}</td><td>${f.gers}</td><td>${f.phase}</td></tr>`).join('')}</table></div><div class="sub" style="margin-top:10px">Showing 25 of 1,034. Highlighted: the three fans from the fan's view.</div></div>`,
 
     Experiments: () => `${head('Experiments', 'Every experiment is written down and approved before it starts. Fans are split at random, once.')}
       <div class="grid two"><div class="panel"><h3>E1 · Matchday-1: picked for you vs the same cards for all</h3><div class="big">Picked-for-you cards: +22 points opened all 3</div>

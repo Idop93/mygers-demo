@@ -47,7 +47,7 @@
     jim: {
       id: 'jim', name: 'Jim', init: 'J', age: 67, where: 'Paisley', tz: 'UK', type: 'Watches at home · loves the history',
       email: 'j.r*****@example.com', number: 'RFC-0088-1176', follow: 'On TV at home', interests: ['Fixture history', 'Inside the club'],
-      depth: 0, legend: 'Greig', legendFull: 'John Greig', fav: 2158212, opens: '09:00', pick: 'history',
+      depth: 0, legend: 'McGregor', legendFull: 'Allan McGregor', fav: 2158212, opens: '09:00', pick: 'history',
       call: [1, 1], first: 'Not sure yet', plans: { where: 'At home, on Premier Sports', with: 'My wife, and the grandson on the phone', before: 'Prefer not to share' },
       kickoff: '15:00', kickLabel: 'on Premier Sports', before: 'Build-up show', confidence: 3, looking: 'The atmosphere',
     },
@@ -139,7 +139,7 @@
       note: 'One question at a time. Picture cards, or the fan types. Each fan gets their own path through about six questions.',
       club: 'The question set', logged: 'Each answer, saved to the fan\'s profile',
       render: (p) => {
-        const opts = [['At Ibrox', 'Home games', '🏟'], ['In the pub', 'With mates', '🍺'], ['On TV at home', 'Or Rangers TV', '📺'], ['From abroad', 'However I can', '🌍']];
+        const opts = [['At Ibrox', 'Home games', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9"/><ellipse cx="12" cy="9" rx="4" ry="1.6"/></svg>'], ['In the pub', 'With mates', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 9a3 3 0 0 1-6 0z"/><path d="M12 15v6M9 21h6"/></svg>'], ['On TV at home', 'Or Rangers TV', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'], ['From abroad', 'However I can', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>']];
         return `${gersHead('Getting to know you', 1)}<div class="body"><div class="say">Let's start easy.</div><div class="ask">How do you usually follow a Rangers match?</div>
         <div class="pick" data-single>${opts.map(([a, b, i]) => `<button class="pcard ${p.follow === a ? 'on' : ''}" data-next-soft><span class="ic">${i}</span><b>${a}</b>${b}</button>`).join('')}</div></div>${gersFoot(false)}`;
       } },
@@ -162,10 +162,10 @@
       note: 'The legend picks whose message the fan gets on matchday. The favourite player comes from the current squad (real photos and numbers from the data provider) and is followed all season.',
       club: 'The legends who have agreed to record, the squad from the data provider', logged: 'Legend, favourite player',
       render: (p) => {
-        const legends = ['McCoist', 'Laudrup', 'Greig'];
+        const legends = ['McCoist', 'Laudrup', 'McGregor'];
         const squad = [37538366, 37337029, 2158212];
         return `${gersHead('Getting to know you', 6)}<div class="body"><div class="say">Last two, the fun ones.</div><div class="ask">Who's your all-time Rangers legend?</div><div class="hint">Go on, everyone has one</div>
-        <div class="legends" data-single>${legends.map((l) => `<button class="legend ${p.legend === l ? 'on' : ''}"><span>${l}</span></button>`).join('')}</div>
+        <div class="legends" data-single>${legends.map((l) => `<button class="legend ${p.legend === l ? 'on' : ''}" style="background-image:url(img/photos/${l.toLowerCase()}-face.jpg)"><span>${l}</span></button>`).join('')}</div>
         <div class="say">Good shout.</div><div class="ask">And right now, your favourite in the squad?</div><div class="hint">I'll follow them for you all season</div>
         <div class="chips" data-single>${squad.map((id) => `<button class="chip ${p.fav === id ? 'on' : ''}" style="padding-left:4px"><img src="${photo(id)}" alt="" style="width:32px;height:32px;border-radius:16px;background:#e9edf4">${P[id].name.split(' ').slice(-1)[0]}</button>`).join('')}<button class="chip">See the whole squad</button></div></div>${gersFoot(false)}`;
       } },
@@ -298,13 +298,13 @@
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final today · ${kickFor(p)}</div></div>
         <div class="card"><div class="k">Your Sunday</div><div class="row2"><span>Where</span><b>${p.plans.where}</b></div><div class="row2"><span>With</span><b>${p.plans.with}</b></div><div class="row2"><span>Kick-off</span><b>${kickFor(p)}</b></div></div>
         <div class="chips"><button class="chip on">Still on</button><button class="chip">Change something</button></div>
-        ${p.id === 'calum' ? `<div class="card blue"><div class="k">⏱ Pint on the south side</div><div class="h" style="font-size:20px">Leave by 14:15 for kick-off</div><div class="sub">Gates open [time from the club]</div></div>` : `<div class="card blue"><div class="k">📺 The build-up show</div><div class="h" style="font-size:20px">Starts [time from the club] ${p.tz === 'UK' ? '' : 'your time'}</div><div class="sub">Live on Premier Sports</div></div>`}
-        <div class="video"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>The squad arrives at Hampden</b><small>Filmed this morning · 0:35</small></div></div>${backFoot()}` },
+        ${p.id === 'calum' ? `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pint on the south side</div><div class="h" style="font-size:20px">Leave by 14:15 for kick-off</div><div class="sub">Gates open [time from the club]</div></div>` : `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg> The build-up show</div><div class="h" style="font-size:20px">Starts [time from the club] ${p.tz === 'UK' ? '' : 'your time'}</div><div class="sub">Live on Premier Sports</div></div>`}
+        <div class="video photo" style="--bg:url(img/photos/stadium.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>The squad leaves Ibrox for Hampden</b><small>Filmed this morning · 0:35</small></div></div>${backFoot()}` },
 
     { ch: 'md', title: 'A message from their legend', tags: ['club'],
       note: 'The legend the fan picked in onboarding. Legends record real clips at the stadium, briefed and comfortable with what they say; nothing is AI-made. This is a placeholder.',
       club: 'Legends and their clips', logged: 'Played, watched to the end',
-      render: (p) => `${pageHead('Matchday · Access', 'A message for you')}<div class="body"><div class="video tall"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>${p.legendFull} has a message for you</b><small>Your legend · 0:30 · real recording, placeholder here</small></div>
+      render: (p) => `${pageHead('Matchday · Access', 'A message for you')}<div class="body"><div class="video tall photo" style="--bg:url(img/photos/${p.legend.toLowerCase()}-hero.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>${p.legendFull} has a message for you</b><small>Your legend · 0:30 · real recording, placeholder here</small></div>
         <div class="sub">Recorded for fans who picked ${p.legendFull}.</div></div>${backFoot()}` },
 
     { ch: 'after', title: 'The next morning: match cards on top', tags: ['real', 'fake'],
@@ -340,7 +340,7 @@
       render: (p) => `${pageHead('After the cup final · Mon 14 Dec', 'Chat with Gers', true)}<div class="body" style="justify-content:flex-end">
         ${bub("Got it. Last one: anything you'd tell the club about this countdown?")}${me({ calum: 'Keep the legend videos coming', aileen: 'More from the players please, and a Toronto shout-out!', jim: 'Lovely idea. My grandson set it up for me' }[p.id])}
         ${bub(`Thanks ${p.name}, that's everything. I'll pass it on. Your Hearts countdown opens Fri 18 Dec, ${p.opens}.`)}
-        <div class="lock">🔒 This chat is closed. You can read it back any time.</div>
+        <div class="lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> This chat is closed. You can read it back any time.</div>
         <div class="card"><div class="k">Next match</div><div class="match" style="margin-top:6px"><img src="${crest(62)}" alt=""><div style="flex:1"><div class="h" style="margin:0">Rangers v Hearts</div><div class="sub">Sun 20 Dec · 14:30 · Ibrox Stadium</div></div><img src="img/crests/314.png" alt="Hearts crest"></div></div>
         <a class="btn ghost" href="club.html" style="text-decoration:none">Now see the club's view →</a></div>${ansFoot('Chat closed')}` },
   ];
