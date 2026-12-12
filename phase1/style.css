@@ -214,3 +214,6 @@ body.menu .drawer{transform:none}body.menu .chscrim{display:block}
 .ph-h .sback{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:-10px;flex:none}
 .ph-h.bar:has(.sback){justify-content:flex-start;gap:4px}
 .qcard[hidden]{display:none}
+
+.togo.big{min-height:78px}
+.togo.big .m{white-space:nowrap}

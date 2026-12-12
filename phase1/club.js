@@ -39,15 +39,46 @@
   const INTEREST = ['Analytics', 'Players', 'History', 'Behind the scenes'];
   const DETAIL = ['Keep it simple', 'Some detail', 'All of it'];
   const FANS = [
-    { name: 'Calum M.', area: 'Glasgow', interest: 'Analytics', detail: 'All of it', days: 3, gers: 'Finished', phase: 'Phase 1 · staff', star: 1 },
-    { name: 'Aileen B.', area: 'Toronto', interest: 'Players', detail: 'Some detail', days: 3, gers: 'Finished', phase: 'Phase 2 · member', star: 1 },
-    { name: 'Jim R.', area: 'Paisley', interest: 'History', detail: 'Keep it simple', days: 2, gers: 'Finished', phase: 'Phase 2 · invited friend', star: 1 },
+    { name: 'Calum M.', area: 'Glasgow', interest: 'Analytics', detail: 'All of it', days: 3, gers: 'Finished', phase: 'Phase 1 · staff', group: 'Ibrox regulars', star: 'calum' },
+    { name: 'Aileen B.', area: 'Toronto', interest: 'Players', detail: 'Some detail', days: 3, gers: 'Finished', phase: 'Phase 2 · member', group: 'Overseas', star: 'aileen' },
+    { name: 'Jim R.', area: 'Paisley', interest: 'History', detail: 'Keep it simple', days: 3, gers: 'Finished', phase: 'Phase 2 · invited friend', group: 'UK, no season ticket', star: 'jim' },
   ];
+  const ABROAD = ['Toronto', 'Sydney', 'New Jersey'];
   for (let i = 0; i < 22; i++) FANS.push({ name: `${pick(FIRST)} ${String.fromCharCode(65 + Math.floor(rnd() * 26))}.`, area: pick(AREAS), interest: pick(INTEREST), detail: pick(DETAIL), days: [3, 3, 3, 2, 2, 1, 0][Math.floor(rnd() * 7)], gers: pick(['Finished', 'Finished', 'Started', 'Not yet']), phase: pick(['Phase 2 · member', 'Phase 2 · member', 'Phase 2 · invited friend', 'Phase 1 · staff']) });
+  FANS.forEach((f, i) => { f.i = i; if (!f.group) f.group = ABROAD.includes(f.area) ? 'Overseas' : rnd() < 0.6 ? 'Ibrox regulars' : 'UK, no season ticket'; });
+
+  /* ---------- filters: phase, group, main interest ---------- */
+  const F = { phase: 'all', group: 'all', interest: 'all' };
+  const OPTS = {
+    phase: [['all', 'All phases'], ['Phase 1 · staff', 'Phase 1 · staff'], ['Phase 2 · member', 'Phase 2 · members'], ['Phase 2 · invited friend', 'Phase 2 · invited friends']],
+    group: [['all', 'Group: all'], ['Ibrox regulars', 'A · Ibrox regulars'], ['UK, no season ticket', 'B · UK, no season ticket'], ['Overseas', 'C · Overseas']],
+    interest: [['all', 'Main interest: all'], ...INTEREST.map((x) => [x, 'Main interest: ' + x])],
+  };
+  const SHARE = { phase: { 'Phase 1 · staff': 0.02, 'Phase 2 · member': 0.46, 'Phase 2 · invited friend': 0.52 }, group: { 'Ibrox regulars': 0.55, 'UK, no season ticket': 0.36, Overseas: 0.09 }, interest: { Analytics: 0.33, Players: 0.28, History: 0.22, 'Behind the scenes': 0.17 } };
+  const active = () => Object.keys(F).filter((k) => F[k] !== 'all');
+  const factor = () => active().reduce((a, k) => a * SHARE[k][F[k]], 1);
+  const fanOk = (f) => active().every((k) => f[k] === F[k]);
+  const hash = (str) => [...str].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
+  /* With a filter on, every count scales to that slice and every % moves a little, so the club sees the view change. */
+  function applyFilters(root) {
+    if (!active().length) return;
+    const key = active().map((k) => F[k]).join('|'), fac = factor();
+    const num = (el, i) => {
+      const t = el.textContent.trim(), m = t.match(/^([\d,.]+)(%|\s?min)?$/);
+      if (!m) return;
+      const v = Number(m[1].replace(/,/g, '')), off = ((hash(key + i) % 15) - 7);
+      if (m[2] === '%') { const nv = Math.max(1, Math.min(99, Math.round(v + off))); el.textContent = nv + '%'; const bar = el.parentElement.querySelector('.t i'); if (bar) bar.style.width = nv + '%'; }
+      else if (m[2]) el.textContent = (Math.max(1, v + Math.round(off / 4))) + m[2];
+      else if (v >= 20) el.textContent = Math.max(1, Math.round(v * fac)).toLocaleString('en-GB');
+    };
+    root.querySelectorAll('.kpi b, .hb b, td.numc, .exp b').forEach(num);
+    root.querySelectorAll('.kpi span').forEach((el) => { el.textContent = el.textContent.replace(/(\d{1,3}(?:,\d{3})+|\b\d{3,}\b)(?![:\d])/g, (m) => Math.max(1, Math.round(Number(m.replace(/,/g, '')) * fac)).toLocaleString('en-GB')); });
+  }
+  const filters = () => `<div class="filters"><span class="on">Cup final v Hibs</span>${Object.keys(OPTS).map((k) => `<label class="sel ${F[k] !== 'all' ? 'on' : ''}"><select data-filter="${k}" aria-label="${k}">${OPTS[k].map(([v, l]) => `<option value="${v}" ${F[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`).join('')}<span class="on">Download CSV</span></div>`;
+  const filterNote = () => (active().length ? `<span class="ill" style="background:#e8eefb;color:#0a2272;border-color:#c9d6f5;margin-left:6px">Showing ${active().map((k) => OPTS[k].find((o) => o[0] === F[k])[1].replace('Main interest: ', '')).join(' · ')} <button class="clr" data-clear>Clear</button></span>` : '');
 
   /* ---------- the tabs ---------- */
-  const filters = `<div class="filters"><span class="on">Cup final v Hibs</span><span>All phases ▾</span><span>Group: all ▾</span><span>Main interest: all ▾</span><span class="on">Download CSV</span></div>`;
-  const head = (title, sub) => `<div class="head"><div><h1>${title}</h1><div class="sub">${sub}</div></div>${filters}</div><span class="ill">Illustration · made-up fans and numbers at Phase 2 scale</span>`;
+  const head = (title, sub) => `<div class="head"><div><h1>${title}</h1><div class="sub">${sub}</div></div>${filters()}</div><span class="ill">Illustration · made-up fans and numbers at Phase 2 scale</span>${filterNote()}`;
   const content = [
     ['Matchday · Legend message', 'keep', 'Watched to the end 92%; the most-mentioned thing in the chats'],
     ['Matchday-2 · Kick-off video', 'keep', '88% watched to the end; 6% skipped to "watch later"'],
@@ -111,7 +142,7 @@
 
     Content: () => `${head('Content', 'Every piece fans saw this countdown, and a keep, watch or replace call')}
       <div class="panel" style="margin-top:4px"><div class="tablewrap"><table><tr><th>Piece</th><th>Call</th><th>Shown to</th><th>Opened</th><th>Finished / watched to end</th><th>Why</th></tr>
-      ${content.map(([n, c, w], i) => `<tr><td><b>${n}</b></td><td><span class="pill ${c}">${c}</span></td><td>${fmt([1034, 920, 288, 301, 942, 410, 655, 920, 233, 371, 297][i])}</td><td>${[94, 91, 81, 74, 90, 77, 69, 86, 38, 54, 49][i]}%</td><td>${[92, 88, 70, 61, 79, 52, 64, 78, 30, 47, 25][i]}%</td><td class="sub">${w}</td></tr>`).join('')}</table></div></div>
+      ${content.map(([n, c, w], i) => `<tr><td><b>${n}</b></td><td><span class="pill ${c}">${c}</span></td><td class="numc">${fmt([1034, 920, 288, 301, 942, 410, 655, 920, 233, 371, 297][i])}</td><td class="numc">${[94, 91, 81, 74, 90, 77, 69, 86, 38, 54, 49][i]}%</td><td class="numc">${[92, 88, 70, 61, 79, 52, 64, 78, 30, 47, 25][i]}%</td><td class="sub">${w}</td></tr>`).join('')}</table></div></div>
       <div class="grid two"><div class="panel"><h3>Video: % still watching, by second</h3>${lineChart(['0s', '5', '10', '15', '20', '25', '30', '35', '40', '45'], [[100, 98, 97, 96, 95, 94, 93, 92, 92, 92], [100, 95, 92, 90, 89, 88, 88, 88, 88, 88], [100, 90, 84, 81, 79, 79, 79, 79, 79, 79]], ['#0032A0', '#5d86e0', '#b8c9f2'], 170)}<div class="legend"><span><i style="background:#0032A0"></i>Legend message</span><span><i style="background:#5d86e0"></i>Kick-off video</span><span><i style="background:#b8c9f2"></i>The squad leaves Ibrox</span></div></div>
       <div class="panel"><h3>What to film for the Hearts countdown</h3><div class="it"><span class="n">1</span><div><b>Two more legend greetings</b><span class="sub">Most asked-for in the chats</span></div></div><div class="it"><span class="n">2</span><div><b>Training footage, Thursday</b><span class="sub">"More training" in 58 chats</span></div></div><div class="it"><span class="n">3</span><div><b>A shorter kick-off video</b><span class="sub">Drop-off starts at 0:30</span></div></div></div></div>`,
 
@@ -123,8 +154,8 @@
 
     Fans: () => `${head('Fans', 'Each fan the club invited. Profile and activity only: no predictions or game answers.')}
       <div class="kpis"><div class="kpi"><small>Fans</small><b>1,034</b><span>signed in</span></div><div class="kpi"><small>Glasgow area</small><b>61%</b><span></span></div><div class="kpi"><small>Rest of UK</small><b>30%</b><span></span></div><div class="kpi"><small>Abroad</small><b>9%</b><span>96 fans</span></div><div class="kpi"><small>Median age</small><b>38</b><span>from the member data</span></div><div class="kpi"><small>Joined by invite</small><b>1,140</b><span>from 2,310 sent</span></div></div>
-      <div class="panel" style="margin-top:14px"><div class="tablewrap"><table><tr><th>Fan</th><th>Area</th><th>Main interest</th><th>Detail</th><th>Days finished</th><th>Gers chat</th><th>Group</th></tr>
-      ${FANS.map((f) => `<tr class="${f.star ? 'star' : ''}"><td>${f.name}${f.star ? ' · in the fan view' : ''}</td><td>${f.area}</td><td>${f.interest}</td><td>${f.detail}</td><td class="dots">${[0, 1, 2].map((i) => `<i class="${i < f.days ? 'on' : ''}"></i>`).join('')}</td><td>${f.gers}</td><td>${f.phase}</td></tr>`).join('')}</table></div><div class="sub" style="margin-top:10px">Showing 25 of 1,034. Highlighted: the three fans from the fan's view.</div></div>`,
+      <div class="panel" style="margin-top:14px"><div class="tablewrap"><table><tr><th>Fan</th><th>Area</th><th>Main interest</th><th>Detail</th><th>Days finished</th><th>Gers chat</th><th>Group</th><th>Phase</th></tr>
+      ${FANS.filter(fanOk).map((f) => `<tr class="fanrow ${f.star ? 'star' : ''}" data-fan="${f.i}" tabindex="0"><td><b>${f.name}</b>${f.star ? ' · in the fan view' : ''}</td><td>${f.area}</td><td>${f.interest}</td><td>${f.detail}</td><td class="dots">${[0, 1, 2].map((i) => `<i class="${i < f.days ? 'on' : ''}"></i>`).join('')}</td><td>${f.gers}</td><td>${f.group}</td><td>${f.phase}</td></tr>`).join('') || '<tr><td colspan="8" class="sub">No fans in this sample match these filters. Try clearing one.</td></tr>'}</table></div><div class="sub" style="margin-top:10px">Showing ${FANS.filter(fanOk).length} of ${fmt(Math.round(1034 * factor()))} · click a fan to open their profile. Highlighted: the three fans from the fan's view.</div></div>`,
 
     Experiments: () => `${head('Experiments', 'Every experiment is written down and approved before it starts. Fans are split at random, once.')}
       <div class="grid two"><div class="panel"><h3>E1 · Matchday-1: picked for you vs the same cards for all</h3><div class="big">Picked-for-you cards: +22 points opened all 3</div>
@@ -136,13 +167,67 @@
       <div class="panel" style="margin-top:14px"><h3>E1 · opened all 3 cards, by main interest</h3>${groupedBars(['Analytics', 'Players', 'History', 'Behind the scenes'], [[84, 80, 71, 74], [58, 57, 52, 55]], [BLUE, GREY], 170)}<div class="legend"><span><i style="background:${BLUE}"></i>Picked for you</span><span><i style="background:${GREY}"></i>Same for all</span></div></div>`,
   };
 
+  /* ---------- one fan: the deep dive (design board 4.1g) ---------- */
+  const PROFILES = {
+    calum: { follows: 'Ibrox regular', with: 'Dad, Jamie and Ross', also: 'Tactics', legend: 'Ally McCoist', start: '07:30 UK', invited: '2 friends · 1 joined', time: '14 min', insights: 6, he: 'he',
+      row: ['Finished · picked the numbers', '3 of 3 cards · 2 min 40 s', 'Legend to the end · squad clip stopped 0:20', 'Chat 5 of 5'],
+      told: [['"The McCoist message was class. Didn\'t expect that"', 'Legend message · good'], ['"The prep game was a bit long"', 'Prep game · bad · would cut a question'], ['Asked about tickets for the Hearts game', 'Off-topic · given the ticket office line']],
+      act: [['Father-and-son offer', 'Goes to every big game with his dad and two friends, pint first on the south side'], ['Legend moment', 'Picked Ally McCoist and watched the message to the end'], ['Invite nudge', '1 of the 2 friends he invited hasn\'t joined yet'], ['Content for him', 'More analytics; he stops behind-the-scenes clips early']],
+      chats: [['Wed 9 Dec', 'Onboarding', 11, 3, '-'], ['Fri 11 Dec', 'Matchday-2 · v Hibs', 22, 1, '-'], ['Mon 14 Dec', 'Feedback · v Hibs', 12, 2, 'Tickets: ticket office line']] },
+    aileen: { follows: 'From abroad', with: 'The Toronto supporters club', also: 'Inside the club', legend: 'Brian Laudrup', start: '07:00 Toronto', invited: '2 friends · 2 joined', time: '16 min', insights: 5, he: 'she',
+      row: ['Finished · picked her player', '3 of 3 cards · 3 min 10 s', 'Legend to the end · squad clip to the end', 'Chat 5 of 5'],
+      told: [['"Seeing Gassama\'s numbers before the game, then he scored!"', 'Your player · good'], ['"A 10am kick-off is early here!"', 'Fans abroad · kick-off time'], ['"More from the players please, and a Toronto shout-out!"', 'Players · wants more']],
+      act: [['Supporters club moment', 'Watches with the Toronto supporters club; a shout-out would land with a whole group'], ['Player content', 'Follows Gassama; opens every player card'], ['Overseas timing', 'Her day opens at 07:00 Toronto; keep the countdown in her time zone'], ['Invites working', 'Both friends she invited joined']],
+      chats: [['Wed 9 Dec', 'Onboarding', 10, 2, '-'], ['Fri 11 Dec', 'Matchday-2 · v Hibs', 20, 1, '-'], ['Mon 14 Dec', 'Feedback · v Hibs', 10, 2, '-']] },
+    jim: { follows: 'On TV at home', with: 'His wife, grandson on the phone', also: 'Inside the club', legend: 'Allan McGregor', start: '09:00 UK', invited: 'None yet', time: '11 min', insights: 4, he: 'he',
+      row: ['Finished · picked the history', '3 of 3 cards · 2 min 05 s', 'Legend to the end', 'Chat 5 of 5'],
+      told: [['"Seeing the old results against Hibs. More of that"', 'History · good'], ['"The quick game was hard on my eyes. Bigger writing?"', 'Prep game · readability'], ['"Lovely idea. My grandson set it up for me"', 'Fan fact · added to his profile']],
+      act: [['Bigger text', 'Asked for bigger writing in the quick game; a larger-text setting would help fans like Jim'], ['Family moment', 'His grandson set it up and watches with him on the phone'], ['Content for him', 'More fixture history; he reads every history card'], ['Invite nudge', 'Hasn\'t used his invites yet']],
+      chats: [['Wed 9 Dec', 'Onboarding', 9, 2, '-'], ['Fri 11 Dec', 'Matchday-2 · v Hibs', 18, 1, '-'], ['Mon 14 Dec', 'Feedback · v Hibs', 10, 1, '-']] },
+  };
+  function genProfile(f) {
+    seed = 1000 + f.i * 97;
+    const done = (d) => (f.days > d ? 'Finished' : f.days === d ? 'Opened' : '-');
+    return { follows: f.group === 'Overseas' ? 'From abroad' : f.group === 'Ibrox regulars' ? 'Ibrox regular' : 'On TV or in the pub', with: '[from onboarding]', also: pick(INTEREST.filter((x) => x !== f.interest)), legend: pick(['Ally McCoist', 'Brian Laudrup', 'Allan McGregor']), start: pick(['07:00', '07:30', '08:00', '09:00']) + (f.group === 'Overseas' ? ' local' : ' UK'), invited: pick(['None yet', '1 friend · 1 joined', '2 friends · 1 joined']), time: (f.days * 4 + 2) + ' min', insights: f.gers === 'Finished' ? 3 : f.gers === 'Started' ? 1 : 0, he: 'they',
+      row: [done(0) + (f.days ? ' · picked ' + f.interest.toLowerCase() : ''), f.days > 1 ? '3 of 3 cards' : f.days === 1 ? 'Opened, 1 card' : '-', f.days > 2 ? 'Legend to the end' : '-', f.gers === 'Finished' ? 'Chat 5 of 5' : f.gers === 'Started' ? 'Chat 2 of 5' : '-'],
+      told: f.gers === 'Not yet' ? [] : [['"' + pick(['Loved the legend message', 'Prep game a bit long', 'Line-up earlier please', 'More training footage']) + '"', 'Tagged by theme · masked']],
+      act: [['Content for them', `More ${f.interest.toLowerCase()}, matched to their main interest`], ...(f.days < 2 ? [['Slipping', 'Opened less than half the countdown; a nudge before the next one']] : [])],
+      chats: f.gers === 'Not yet' ? [['Wed 9 Dec', 'Onboarding', 9, 2, '-']] : [['Wed 9 Dec', 'Onboarding', 9, 2, '-'], ['Mon 14 Dec', 'Feedback · v Hibs', f.gers === 'Finished' ? 10 : 4, f.gers === 'Finished' ? 2 : 1, '-']] };
+  }
+  function fanPage(i) {
+    const f = FANS[i], P = f.star ? PROFILES[f.star] : genProfile(f), ini = f.name.split(/\s|\./).filter(Boolean).map((x) => x[0]).join('').slice(0, 2);
+    const rows = (pairs) => pairs.map(([a, b]) => `<div class="pr"><span>${a}</span><b>${b}</b></div>`).join('');
+    return `${head('Fans', 'One fan, the deep dive')}<button class="backlink" data-tab="Fans">← All fans</button>
+      <div class="fan-grid"><div class="panel"><div class="who"><span class="ava">${ini}</span><div><b>${f.name}</b><span class="sub">${f.area} · ${f.group} · ${f.phase}</span></div></div>
+        <h3 style="margin-top:14px">Profile · from onboarding and ${P.he === 'they' ? 'their' : P.he === 'she' ? 'her' : 'his'} chats</h3>
+        ${rows([['Follows', P.follows], ['Watches with', P.with], ['Main interest', f.interest], ['Also into', P.also], ['Detail', f.detail], ['Legend', P.legend], ['Days start', P.start], ['Invited', P.invited]])}
+        <h3 style="margin-top:14px">In numbers</h3><div class="mini3"><div><small>Days</small><b>${f.days} of 3</b></div><div><small>Time</small><b>${P.time}</b></div><div><small>Insights</small><b>${P.insights}</b></div></div></div>
+      <div class="fan-right"><div class="panel"><h3>Match by match</h3><table><tr><th>Match</th><th>Matchday-2</th><th>Matchday-1</th><th>Matchday</th><th>After</th></tr><tr><td><b>v Hibs · cup final</b></td>${P.row.map((x) => `<td>${x}</td>`).join('')}</tr><tr><td><b>v Hearts</b></td><td colspan="4" class="sub">Opens Fri 18 Dec</td></tr></table></div>
+        <div class="grid two" style="margin-top:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="panel"><h3>What ${P.he} told Gers · tagged</h3>${P.told.length ? P.told.map(([q, t]) => `<div class="told"><i>${q}</i><span class="sub">${t}</span></div>`).join('') : '<div class="sub">No chat yet.</div>'}</div>
+        <div class="panel"><h3>What the club can act on</h3>${P.act.map(([a, b]) => `<div class="told"><b>${a}</b><span class="sub">${b}</span></div>`).join('')}</div></div>
+        <div class="panel"><h3>${P.he === 'they' ? 'Their' : P.he === 'she' ? 'Her' : 'His'} Gers conversations</h3><table><tr><th>When</th><th>Agent</th><th>Length</th><th>Insights pulled</th><th>Handed off</th><th>Flags</th></tr>${P.chats.map(([w, a, l, n, h]) => `<tr><td>${w}</td><td>${a}</td><td>${l} messages</td><td>${n}</td><td>${h}</td><td>-</td></tr>`).join('')}</table></div></div></div>
+      <div class="sub" style="margin-top:12px">Only fields in the club's data spec. Chats show with personal details masked. Prep-game answers and predictions are not shown.</div>`;
+  }
+
   let tab = decodeURIComponent(location.hash.slice(1)) || 'Overview';
   if (!TABS[tab]) tab = 'Overview';
+  let fan = null;
   function draw() {
     $('#nav').innerHTML = `<div><b>Supporter Labs</b><small>Rangers F.C. · club view</small></div>` + Object.keys(TABS).map((k, i) => `<button class="${k === tab ? 'on' : ''} ${i === 0 ? 'first' : ''}" data-tab="${k}">${k}</button>`).join('');
-    $('#main').innerHTML = TABS[tab]();
-    history.replaceState(null, '', '#' + encodeURIComponent(tab));
+    $('#main').innerHTML = fan != null ? fanPage(fan) : TABS[tab]();
+    if (fan == null) applyFilters($('#main'));
+    history.replaceState(null, '', '#' + encodeURIComponent(fan != null ? 'fan-' + fan : tab));
   }
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; draw(); window.scrollTo(0, 0); } });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab],[data-fan],[data-clear]');
+    if (!b) return;
+    if (b.dataset.fan) { fan = Number(b.dataset.fan); tab = 'Fans'; }
+    else if (b.hasAttribute('data-clear')) { Object.keys(F).forEach((k) => { F[k] = 'all'; }); }
+    else { tab = b.dataset.tab; fan = null; }
+    draw(); window.scrollTo(0, 0);
+  });
+  document.addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('[data-fan]'); if (r && e.key === 'Enter') r.click(); });
+  document.addEventListener('change', (e) => { const s = e.target.closest('[data-filter]'); if (s) { F[s.dataset.filter] = s.value; if (fan != null) { fan = null; tab = 'Fans'; } draw(); } });
+  const h = decodeURIComponent(location.hash.slice(1)); if (/^fan-\d+$/.test(h) && FANS[Number(h.slice(4))]) { fan = Number(h.slice(4)); tab = 'Fans'; }
   draw();
 })();
