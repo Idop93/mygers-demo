@@ -366,8 +366,6 @@
       html += `<button class="step ${i === state.step ? 'on' : ''}" data-step="${i}">${i + 1}. ${s.title}</button>`;
     });
     $('#chapters').innerHTML = html;
-    $('#mPersona').innerHTML = ORDER.map((k) => `<option value="${k}" ${k === state.persona ? 'selected' : ''}>${PERSONAS[k].name} · ${PERSONAS[k].where}</option>`).join('');
-    $('#mStep').innerHTML = STEPS.map((s, i) => `<option value="${i}" ${i === state.step ? 'selected' : ''}>${i + 1}. ${CH[s.ch].split(' ·')[0]}: ${s.title}</option>`).join('');
   }
   function drawNote() {
     const s = STEPS[state.step], p = PERSONAS[state.persona];
@@ -391,7 +389,7 @@
     const el = e.target.closest('[data-persona],[data-step],#prev,#next,[data-next],[data-prev],.chip,.pcard,.legend,.scale span,.opt');
     if (!el) return;
     if (el.dataset.persona) { state.persona = el.dataset.persona; draw(); return; }
-    if (el.dataset.step) { go(Number(el.dataset.step)); return; }
+    if (el.dataset.step) { menu(false); go(Number(el.dataset.step)); return; }
     if (el.id === 'prev' || el.hasAttribute('data-prev')) { go(state.step - 1); return; }
     if (el.id === 'next' || el.hasAttribute('data-next')) { go(state.step + 1); return; }
     if (el.classList.contains('opt')) {
@@ -405,8 +403,11 @@
     if (group && group.hasAttribute('data-multi')) { el.classList.toggle('on'); return; }
     if (group && group.hasAttribute('data-single')) { group.querySelectorAll('.on').forEach((o) => o.classList.remove('on')); el.classList.add('on'); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(state.step + 1); if (e.key === 'ArrowLeft') go(state.step - 1); });
-  $('#mPersona').addEventListener('change', (e) => { state.persona = e.target.value; draw(); });
-  $('#mStep').addEventListener('change', (e) => go(Number(e.target.value)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'c' || e.key === 'C') { menu(!document.body.classList.contains('menu')); return; } if (e.key === 'Escape') menu(false); if (e.key === 'ArrowRight') go(state.step + 1); if (e.key === 'ArrowLeft') go(state.step - 1); });
+  const fit = () => $('#stage').style.setProperty('--fit', Math.min(window.innerWidth / 1440, window.innerHeight / 900));
+  window.addEventListener('resize', fit); fit();
+  const menu = (on) => document.body.classList.toggle('menu', on);
+  $('#chandle').addEventListener('click', () => menu(!document.body.classList.contains('menu')));
+  $('#chscrim').addEventListener('click', () => menu(false));
   fromHash(); draw();
 })();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>MyGers Matchday Countdown · Phase 1 preview (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,18 +10,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="mbar"><span class="demo-badge">DEMO</span><select id="mPersona" aria-label="Fan"></select><select id="mStep" aria-label="Screen"></select><a href="club.html">Club view</a></div>
-<div class="stage">
-  <aside class="side">
+<button class="chandle" id="chandle" title="Screens (C)" aria-label="Screens"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 3h8M2 6h8M2 9h8"/></svg></button>
+<div class="chscrim" id="chscrim"></div>
+<nav class="drawer"><h2>Screens</h2><div id="chapters"></div></nav>
+<div class="stage" id="stage">
+  <div class="left">
     <span class="demo-badge">DEMO · made-up fans, real match data</span>
     <h1>MyGers Matchday Countdown: what Phase 1 looks like</h1>
-    <p>One countdown, for the Premier Sports Cup final against Hibs at Hampden on Sunday 13 December. Pick a fan, then step through their three days and the chat after. Use the arrows or your keyboard.</p>
+    <p>One countdown, for the Premier Sports Cup final against Hibs at Hampden on Sunday 13 December. Pick a fan, then step through their three days and the chat after. Arrow keys move on; C opens the screen list.</p>
     <div class="label">Pick a fan</div>
     <div class="personas" id="personas"></div>
-    <div class="label">Their countdown</div>
-    <div class="chapters" id="chapters"></div>
     <a class="club-link" href="club.html"><span>The club's view<small>What Rangers sees: retention, content, fans</small></span><span>→</span></a>
-  </aside>
+  </div>
   <div class="phone-wrap">
     <div class="phone" id="phone"></div>
     <div class="nav"><button id="prev" aria-label="Previous screen">‹ Back</button><span class="count" id="count"></span><button id="next" class="primary">Next</button></div>

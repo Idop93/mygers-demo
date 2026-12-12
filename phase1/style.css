@@ -6,10 +6,12 @@ body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-ser
 button{font:inherit;cursor:pointer}
 a{color:inherit}
 
-/* ---------- Stage layout ---------- */
-.stage{display:grid;grid-template-columns:300px 400px minmax(0,340px);gap:36px;justify-content:center;align-items:start;padding:26px 24px 40px;min-height:100vh}
-.side h1{font-size:22px;line-height:1.2;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
-.side p{margin:0 0 14px;color:#c4cde2;font-size:13.5px;line-height:1.5}
+/* ---------- Stage: a fixed 1440 x 900 board scaled to the window, like the MyGers demo ---------- */
+html,body{overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center center}
+.left{position:absolute;left:70px;top:70px;width:380px}
+.left h1{font-size:30px;line-height:1.15;margin:14px 0 10px;font-weight:800;letter-spacing:-.01em}
+.left p{margin:0 0 18px;color:#c4cde2;font-size:15px;line-height:1.55}
 .demo-badge{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:14px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800;letter-spacing:.02em}
 .demo-badge::before{content:"";width:8px;height:8px;border-radius:4px;background:#e0a400}
 .label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9fb3e6;margin:18px 0 8px}
@@ -19,48 +21,34 @@ a{color:inherit}
 .persona .av{width:38px;height:38px;border-radius:19px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;font-size:15px}
 .persona b{display:block;font-size:14px}
 .persona small{display:block;font-size:12px;opacity:.75;line-height:1.35}
-.chapters{display:grid;gap:2px}
-.chap{margin-top:8px;font-size:12px;font-weight:800;color:#fff;display:flex;justify-content:space-between}
-.chap span{color:#9fb3e6;font-weight:600}
-.step{display:block;width:100%;text-align:left;background:none;border:0;color:#c4cde2;font-size:13px;padding:6px 10px;border-radius:8px;min-height:30px}
-.step:hover{background:rgba(255,255,255,.06)}
-.step.on{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
-.club-link{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px;border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;min-height:44px}
-.club-link small{display:block;font-weight:600;color:var(--mute);font-size:12px}
-
-.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:20px}
-.phone{width:390px;height:800px;border-radius:46px;border:10px solid #0f1b2d;background:var(--bg);overflow:hidden;color:var(--ink);position:relative;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column}
+.club-link{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:800;font-size:14px}
+.club-link small{display:block;font-weight:600;color:#c4cde2;font-size:12px}
+.phone-wrap{position:absolute;left:525px;top:30px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:390px;height:790px;border-radius:46px;border:10px solid #0f1b2d;background:var(--bg);overflow:hidden;color:var(--ink);position:relative;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column}
 .nav{display:flex;gap:10px;align-items:center}
-.nav button{height:44px;min-width:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:14px}
+.nav button{height:36px;min-width:36px;padding:0 16px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:13px}
 .nav button.primary{background:#fff;color:var(--blue);border-color:#fff}
 .nav .count{font-size:13px;color:#c4cde2;min-width:64px;text-align:center}
-
-.note{background:rgba(4,16,43,.7);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px;position:sticky;top:20px}
+.note{position:absolute;left:975px;top:70px;width:395px;background:rgba(4,16,43,.7);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px}
 .note .when{font-size:12px;font-weight:700;color:#9fb3e6}
-.note h2{font-size:19px;margin:4px 0 10px;line-height:1.25}
-.note p{font-size:13.5px;line-height:1.55;color:#d5dae1;margin:0 0 10px}
+.note h2{font-size:20px;margin:4px 0 10px;line-height:1.25}
+.note p{font-size:14px;line-height:1.55;color:#d5dae1;margin:0 0 10px}
 .note .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin:4px 6px 0 0}
 .tag.real{background:#d9f2e2;color:#0d5b2b}.tag.fake{background:#fff3c4;color:#6b4e00}.tag.club{background:#dfe8ff;color:#0032A0}
 .note dl{margin:12px 0 0;font-size:13px}
 .note dt{font-weight:800;color:#9fb3e6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
 .note dd{margin:3px 0 0;color:#d5dae1;line-height:1.5}
-
-/* ---------- Mobile: the phone becomes the screen ---------- */
-.mbar{display:none}
-@media (max-width:1100px){.stage{grid-template-columns:280px 400px}.note{display:none}}
-@media (max-width:760px){
-  body{background:var(--bg)}
-  .stage{display:block;padding:0}
-  .side,.note{display:none}
-  .phone-wrap{position:static;gap:0}
-  .phone{width:100%;height:calc(100dvh - 104px);border:0;border-radius:0;box-shadow:none}
-  .mbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#061230;color:#fff;height:52px}
-  .mbar select{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#0f2c74;color:#fff;font:inherit;font-size:13px;padding:0 8px}
-  .mbar .demo-badge{height:26px;font-size:11px;padding:0 9px}
-  .mbar a{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
-  .nav{height:52px;background:#061230;width:100%;justify-content:center}
-  .nav button{height:38px}
-}
+/* Chapter drawer on the left edge: a small handle, opens over the board */
+.chandle{position:fixed;left:14px;top:14px;z-index:20;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(6,18,48,.8);color:#fff;display:flex;align-items:center;justify-content:center}
+.chscrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:18;display:none}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:340px;z-index:19;background:#071637;border-right:1px solid rgba(255,255,255,.12);padding:64px 18px 24px;overflow-y:auto;transform:translateX(-100%);transition:transform .2s ease}
+body.menu .drawer{transform:none}body.menu .chscrim{display:block}
+.drawer h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9fb3e6;margin:0 0 6px}
+.chap{margin-top:12px;font-size:12px;font-weight:800;color:#fff;display:flex;justify-content:space-between;padding:0 10px}
+.chap span{color:#9fb3e6;font-weight:600}
+.step{display:block;width:100%;text-align:left;background:none;border:0;color:#c4cde2;font-size:13px;padding:6px 10px;border-radius:8px;min-height:30px}
+.step:hover{background:rgba(255,255,255,.06)}
+.step.on{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
 
 /* ---------- Inside the phone ---------- */
 .ph-h{padding:20px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;background:var(--bg)}
