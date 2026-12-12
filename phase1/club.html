@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Supporter Labs · Rangers club view (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#061230;color:#0f1b2d}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;color:#fff;flex-wrap:wrap}
+.top a{color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.badge{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:14px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800}
+.badge::before{content:"";width:8px;height:8px;border-radius:4px;background:#e0a400}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1400px;margin:0 auto 30px;border-radius:22px;overflow:hidden;background:#fff;min-height:calc(100vh - 90px)}
+.nav{background:#0a2272;color:#fff;padding:22px 14px}
+.nav b{font-size:18px;display:block}.nav small{color:#aebfe8;font-size:12.5px}
+.nav button{display:block;width:100%;text-align:left;margin-top:6px;height:42px;border-radius:10px;border:0;background:none;color:#dbe4fb;font:inherit;font-weight:600;font-size:14.5px;padding:0 12px;cursor:pointer}
+.nav button.on{background:#fff;color:#0a2272;font-weight:800}
+.nav .first{margin-top:20px}
+main{padding:22px 26px 30px;background:#f6f7f9;min-width:0}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+h1{font-size:26px;margin:0}
+.sub{color:#5b6577;font-size:13px;line-height:1.45}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters span{height:32px;padding:0 12px;border-radius:16px;border:1px solid #cfd5df;background:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center}
+.filters span.on{background:#0032A0;border-color:#0032A0;color:#fff}
+.ill{display:inline-block;margin:10px 0 14px;font-size:12px;font-weight:800;background:#fff3c4;color:#6b4e00;border:1px solid #f1d98a;border-radius:13px;padding:4px 11px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:14px}
+.kpi small{display:block;color:#5b6577;font-size:12.5px}
+.kpi b{display:block;font-size:26px;margin:4px 0 2px;letter-spacing:-.01em}
+.kpi span{font-size:12px;color:#5b6577}
+.kpi .up{color:#137a3a;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.grid.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.panel{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:16px;min-width:0}
+.panel h3{margin:0 0 4px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#5b6577}
+.panel .big{font-size:16px;font-weight:800;margin:2px 0 10px}
+.hb{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.hb .t{height:9px;background:#e6eaf1;border-radius:5px;overflow:hidden}.hb .t i{display:block;height:100%;background:#0032A0;border-radius:5px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.it{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #edf0f4}
+.it:first-of-type{border-top:0}
+.n{min-width:36px;height:36px;border-radius:18px;background:#eef1f6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;padding:0 6px}
+.it b{font-size:14px;display:block}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:12px;padding:3px 10px;margin-right:6px}
+.keep{background:#dff3e6;color:#0d5b2b}.watch{background:#fff3c4;color:#6b4e00}.replace{background:#ffe1e1;color:#b00000;border:1px solid #ff9a9a}
+svg text{font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#5b6577;padding:8px 8px;border-bottom:1px solid #e4e7ec;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #f0f2f5;white-space:nowrap}
+tr.star td{background:#eef3ff;font-weight:700}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:5px;background:#d8dde6;margin-right:3px}.dots i.on{background:#0032A0}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5b6577;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.exp div{border:1px solid #e4e7ec;border-radius:12px;padding:12px}
+.exp b{font-size:28px;display:block}
+.quote{font-size:13.5px;background:#f6f7f9;border-radius:10px;padding:9px 12px;margin-top:6px;color:#3a4456}
+.foot{max-width:1400px;margin:0 auto 30px;color:#c4cde2;font-size:13px;padding:0 20px;line-height:1.5}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);border-radius:0}.nav{display:flex;overflow-x:auto;gap:4px;padding:10px}.nav>div{display:none}.nav button{margin:0;white-space:nowrap;width:auto}.nav .first{margin:0}main{padding:16px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><a href="index.html">← The fan's view</a><span class="badge">DEMO · Illustration: made-up fans and numbers</span></div>
+<div class="app">
+  <nav class="nav" id="nav"><div><b>Supporter Labs</b><small>Rangers F.C. · club view</small></div></nav>
+  <main id="main"></main>
+</div>
+<p class="foot">This is the club's own space in the Supporter Labs admin. It shows what the club can act on: retention, which content to keep or replace, and what fans told Gers. Fans' prep-game answers and predictions are never shown here. Every number on this page is made up to show the view at Phase 2 scale; in the pilot, each number comes from a saved query.</p>
+<script src="data.js"></script>
+<script src="club.js"></script>
+</body>
+</html>
