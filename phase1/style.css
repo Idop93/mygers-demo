@@ -217,3 +217,5 @@ body.menu .drawer{transform:none}body.menu .chscrim{display:block}
 
 .togo.big{min-height:78px}
 .togo.big .m{white-space:nowrap}
+
+.signin-crest{display:block;width:92px;height:92px;object-fit:contain;margin:22px auto 18px;flex:none}

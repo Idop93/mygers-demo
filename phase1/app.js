@@ -135,6 +135,7 @@
       note: 'The fan follows the link in the club\'s invite email. They type their email and Rangers number; we check both against the club\'s member list, then send a 6-digit code. No password. The Rangers number matters because many members share an email.',
       club: 'Which fields identify a fan, the member list, who is invited in each phase', logged: 'Sign-in attempts and success',
       render: (p) => `${pageHead('MyGers · Matchday Countdown', 'Sign in', true)}<div class="body" style="padding-top:16px">
+        <img src="${crest(62)}" alt="Rangers crest" class="signin-crest">
         <div class="field">Email<div class="box">${p.email}</div></div>
         <div class="field">Rangers number<div class="box">${p.number}</div></div>
         <div class="sub">It's on your MyGers card and in your invite email.</div>
