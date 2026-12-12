@@ -2,7 +2,9 @@
    Match data is real (data.js, from Sportmonks). Fans, their answers, results after the match
    and every club number are made up for the demo. */
 (function () {
-  const M = window.MATCH, R = M.rangers, H = M.opp, P = M.players, OID = M.fixture.oppId;
+  const M = window.MATCH, R = M.rangers, H = M.opp, P = M.players, OID = M.fixture.oppId, X = M.x, RS = X.rStats, HS = X.hStats;
+  const PS = (id) => X.pstats[String(id)] || {};
+  const SQ = Object.fromEntries(X.squad.map((x) => [x.id, x]));
   const $ = (s) => document.querySelector(s);
 
   /* ---------- small helpers ---------- */
@@ -27,6 +29,21 @@
   const last5Wins = h2hLast5.filter((x) => x.r === 'W').length;
   const lastDraw = M.h2h.find((x) => x.r === 'D');
   const boyle = M.oppTop[0];
+  const A = X.h2hAll;
+  const score = (x) => (x.home ? `Rangers ${x.gf}–${x.ga} Hibs` : `Hibs ${x.ga}–${x.gf} Rangers`);
+  const rec = (q) => ({ n: q.length, w: q.filter((x) => x.gf > x.ga).length, d: q.filter((x) => x.gf === x.ga).length, l: q.filter((x) => x.gf < x.ga).length });
+  const homeRec = rec(A.filter((x) => x.home)), awayRec = rec(A.filter((x) => !x.home));
+  const goalsFor = A.reduce((a, x) => a + x.gf, 0), goalsAg = A.reduce((a, x) => a + x.ga, 0);
+  const bigWin = A.reduce((b, x) => (x.gf - x.ga > b.gf - b.ga ? x : b));
+  const mostGoals = A.reduce((b, x) => (x.gf + x.ga > b.gf + b.ga ? x : b));
+  const cupFinal = A.find((x) => x.date === '2016-05-21');
+  const ones = A.filter((x) => x.gf === 1 && x.ga === 1);
+  const era1 = rec(A.filter((x) => x.date < '2013')), era2 = rec(A.filter((x) => x.date >= '2021'));
+  const rScorers = X.squad.map((x) => ({ ...x, g: PS(x.id).goals || 0 })).filter((x) => x.g > 0).sort((a, b) => b.g - a.g);
+  const naderi = PS(37538366);
+  const football = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 3v4.6M15.3 10l4.3-1.4M14 13.9l2.7 3.7M10 13.9l-2.7 3.7M8.7 10 4.4 8.6"/></svg>';
+  const CAV = 'https://cdn.rangers.co.uk/sites/default/files/styles/cc_960x540/public/archivehttps%3A/images.ctfassets.net/39646iezddpk/6Z6yBeA20E2SevI4HXRTPX/ae10369de7b1b0d5cb335c2cf67ca89a/230625_Andrew_Cavenagh_15.JPG?itok=DWV3Iwf_';
+  const seeAll = (sub) => `<button class="chip sm" data-sub="${sub}">See it all</button>`;
 
   /* ---------- the three made-up fans ---------- */
   const PERSONAS = {
@@ -48,7 +65,7 @@
       id: 'jim', name: 'Jim', init: 'J', age: 67, where: 'Paisley', tz: 'UK', type: 'Watches at home · loves the history',
       email: 'j.r*****@example.com', number: 'RFC-0088-1176', follow: 'On TV at home', interests: ['Fixture history', 'Inside the club'],
       depth: 0, legend: 'McGregor', legendFull: 'Allan McGregor', fav: 2158212, opens: '09:00', pick: 'history',
-      call: [1, 1], first: 'Not sure yet', plans: { where: 'At home, on Premier Sports', with: 'My wife, and the grandson on the phone', before: 'Prefer not to share' },
+      call: [1, 1], first: "Can't call it", plans: { where: 'At home, on Premier Sports', with: 'My wife, and the grandson on the phone', before: 'Prefer not to share' },
       kickoff: '15:00', kickLabel: 'on Premier Sports', before: 'Build-up show', confidence: 3, looking: 'The atmosphere',
     },
   };
@@ -64,7 +81,7 @@
   const togo = (n, p) => `<div class="togo"><div class="d"><span class="n">${n}</span><small>DAY${n > 1 ? 'S' : ''}<br>TO GO</small></div><div class="m"><b>Cup final · Rangers v Hibs</b>Sun 13 Dec · ${p.kickoff} ${p.tz === 'UK' ? '· Hampden' : p.where}</div></div>`;
   const nextMatch = (label = 'Next match · Premier Sports Cup final') => `<div class="card"><div class="k">${label}</div><div class="match" style="margin-top:6px"><img src="${crest(62)}" alt="Rangers crest"><div style="flex:1"><div class="h" style="margin:0">Rangers v Hibs</div><div class="sub">Sun 13 Dec · 15:00 · Hampden Park</div></div><img src="${crest(OID)}" alt="Hibs crest"></div></div>`;
   const kickFor = (p) => (p.tz === 'UK' ? '15:00' : '10:00 Toronto');
-  const firstLabel = (p) => (p.first === 'Not sure yet' ? 'not sure yet' : p.first);
+  const firstLabel = (p) => (p.first === "Can't call it" ? 'no first-scorer call' : `${p.first} first`);
   const favP = (p) => P[p.fav];
 
   /* ---------- cards built from the real data ---------- */
@@ -84,7 +101,7 @@
     const T = M.h2hTotals;
     return `<div class="card"><div class="k">Rangers v Hibs since ${T.since.slice(0, 4)}</div>
     <div class="stats"><div><b>${T.w}</b>Rangers wins</div><div><b>${T.d}</b>Draws</div><div><b>${T.l}</b>Hibs wins</div></div>
-    <div class="sub" style="margin-top:10px">${T.n} league meetings in the data. Closer lately: Rangers won ${last5Wins} of the last 5.</div>
+    <div class="sub" style="margin-top:10px">${T.n} meetings in the data, league and cup. Closer lately: Rangers won ${last5Wins} of the last 5.</div>
     <div class="sep"></div><div class="k">Six days ago</div><div class="h">Hibs ${M.h2h[0].ga}–${M.h2h[0].gf} Rangers</div><div class="sub">${fmtDate(M.h2h[0].date)} · Easter Road · Naderi, two penalties</div></div>`;
   };
   const last5List = () => `<div class="card"><div class="k">The last five meetings</div>${h2hLast5.map((x) => `<div class="row2"><span>${fmtDate(x.date)}</span><b>${x.home ? `Rangers ${x.gf}–${x.ga} Hibs` : `Hibs ${x.ga}–${x.gf} Rangers`}</b></div>`).join('')}</div>`;
@@ -128,7 +145,7 @@
     { ch: 'in', title: 'Meeting Gers for the first time', tags: ['fake'],
       note: 'A proper hello. Gers says who it is and what it will do, and that it is an AI in beta that can get things wrong. Fans can skip anything.',
       club: 'The agent\'s name and voice, the AI line', logged: 'Welcome seen',
-      render: (p) => `<div class="body" style="padding-top:16px"><div class="welcome"><small>YOU'RE IN, ${p.name.toUpperCase()}</small><b>Welcome to MyGers</b></div>
+      render: (p) => `<div class="body" style="padding-top:16px"><div class="welcome"><img src="img/gers.png" alt="Gers" class="wlogo"><small>YOU'RE IN, ${p.name.toUpperCase()}</small><b>Welcome to MyGers</b></div>
         <div class="h" style="font-size:20px">I'm Gers. Good to meet you.</div>
         <div class="say" style="font-size:15px">I'll be with you before every match: getting you ready two days out, picking what you'll want to see, and asking how it went after the final whistle.</div>
         <div class="say" style="font-size:15px">First, I'd like to get to know you a bit, so every countdown feels like yours. Tap, type, or skip anything you'd rather not say.</div>
@@ -139,7 +156,7 @@
       note: 'One question at a time. Picture cards, or the fan types. Each fan gets their own path through about six questions.',
       club: 'The question set', logged: 'Each answer, saved to the fan\'s profile',
       render: (p) => {
-        const opts = [['At Ibrox', 'Home games', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9"/><ellipse cx="12" cy="9" rx="4" ry="1.6"/></svg>'], ['In the pub', 'With mates', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 9a3 3 0 0 1-6 0z"/><path d="M12 15v6M9 21h6"/></svg>'], ['On TV at home', 'Or Rangers TV', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'], ['From abroad', 'However I can', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>']];
+        const opts = [['At Ibrox', 'Home games', football], ['In the pub', 'With mates', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 9a3 3 0 0 1-6 0z"/><path d="M12 15v6M9 21h6"/></svg>'], ['On TV at home', 'Or Rangers TV', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'], ['From abroad', 'However I can', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>']];
         return `${gersHead('Getting to know you', 1)}<div class="body"><div class="say">Let's start easy.</div><div class="ask">How do you usually follow a Rangers match?</div>
         <div class="pick" data-single>${opts.map(([a, b, i]) => `<button class="pcard ${p.follow === a ? 'on' : ''}" data-next-soft><span class="ic">${i}</span><b>${a}</b>${b}</button>`).join('')}</div></div>${gersFoot(false)}`;
       } },
@@ -150,7 +167,7 @@
       render: (p) => {
         const pos = [0, 50, 100][p.depth];
         return `${gersHead('Getting to know you', 3)}<div class="body"><div class="say">${p.follow === 'At Ibrox' ? 'Ibrox regular, brilliant.' : p.follow === 'From abroad' ? 'Following from far away. Respect.' : 'The best seat in the house, sometimes.'}</div>
-        <div class="ask">Before a match, what do you look at first?</div><div class="hint">Pick up to 2</div>
+        <div class="ask">Before a match, what do you look at first?</div><div class="hint">Pick as many as you like</div>
         ${chips(['Form and stats', 'Team news', 'Fixture history', 'Inside the club', 'The players', 'Tactics'], p.interests, 'data-multi')}
         <div class="say" style="margin-top:6px">${p.depth === 2 ? 'Into the analytics. Noted.' : 'Got it.'}</div>
         <div class="ask">How deep do you go with the numbers?</div><div class="hint">Slide it, you can change it later</div>
@@ -167,7 +184,7 @@
         return `${gersHead('Getting to know you', 6)}<div class="body"><div class="say">Last two, the fun ones.</div><div class="ask">Who's your all-time Rangers legend?</div><div class="hint">Go on, everyone has one</div>
         <div class="legends" data-single>${legends.map((l) => `<button class="legend ${p.legend === l ? 'on' : ''}" style="background-image:url(img/photos/${l.toLowerCase()}-face.jpg)"><span>${l}</span></button>`).join('')}</div>
         <div class="say">Good shout.</div><div class="ask">And right now, your favourite in the squad?</div><div class="hint">I'll follow them for you all season</div>
-        <div class="chips" data-single>${squad.map((id) => `<button class="chip ${p.fav === id ? 'on' : ''}" style="padding-left:4px"><img src="${photo(id)}" alt="" style="width:32px;height:32px;border-radius:16px;background:#e9edf4">${P[id].name.split(' ').slice(-1)[0]}</button>`).join('')}<button class="chip">See the whole squad</button></div></div>${gersFoot(false)}`;
+        <div class="chips" data-single>${squad.map((id) => `<button class="chip ${p.fav === id ? 'on' : ''}" style="padding-left:4px"><img src="${photo(id)}" alt="" style="width:32px;height:32px;border-radius:16px;background:#e9edf4">${P[id].name.split(' ').slice(-1)[0]}</button>`).join('')}<button class="chip" data-sub="squad">See the whole squad</button></div></div>${gersFoot(false)}`;
       } },
 
     { ch: 'in', title: 'Home before the countdown', tags: ['real', 'fake'],
@@ -184,7 +201,7 @@
       render: (p) => `${pageHead('Invite a friend', '2 invites left')}<div class="body"><div class="say" style="font-size:14.5px">Your friend must be a MyGers member. They'll get an email from the club and sign in with their own Rangers number.</div>
         <div class="field">Friend's email<div class="box" style="color:#8a93a3">friend@example.com</div></div><button class="btn" data-next>Send invite</button>
         <div class="card"><div class="k">Your invites</div><div class="list"><div class="it"><span class="num g">1</span><div><b style="font-size:14px">Not used yet</b><div class="sub">You have 2 in Phase 1</div></div></div><div class="it"><span class="num g">2</span><div><b style="font-size:14px">Not used yet</b></div></div></div></div>
-        <div class="lock" style="margin-top:auto">Not a member? We can't invite them yet.</div></div>` },
+        <div class="lock" style="margin-top:auto">Not a member? We can't invite them yet.</div></div>${backFoot()}` },
 
     { ch: 'md2', title: 'Home, Matchday-2 open', tags: ['real', 'fake'],
       note: 'Friday, at the time the fan picked. One conversation with Gers: their call, a pick made for them, a quick game, their plans. About 5 to 7 minutes.',
@@ -193,52 +210,65 @@
         <div class="days"><div class="day open"><b>Matchday-2</b><span class="s">Prep · open now</span></div><div class="day"><b>Matchday-1</b><span class="s">Preview<br>Sat ${p.opens}</span></div><div class="day"><b>Matchday</b><span class="s">Access<br>Sun ${p.opens}</span></div></div>
         <div class="card"><div class="k">Today</div><div class="list">
         <div class="it"><i class="gav"></i><div><b style="font-size:14px">Your call on Sunday</b><div class="sub">Score and first scorer, with Gers</div></div></div>
-        <div class="it"><span class="num">2</span><div><b style="font-size:14px">${{ numbers: 'Rangers v Hibs in numbers', players: `${favP(p).name}, your player`, history: 'Rangers v Hibs: the history' }[p.pick]}</b><div class="sub">Picked for you: ${{ numbers: "you're into analytics", players: "you're all about the players", history: 'you love the history' }[p.pick]}</div></div></div>
+        <div class="it"><span class="num">2</span><div><b style="font-size:14px">${{ numbers: 'Rangers v Hibs in numbers', players: `${favP(p).name}, your favourite player`, history: 'Rangers v Hibs: the history' }[p.pick]}</b><div class="sub">Picked for you</div></div></div>
         <div class="it"><span class="num">3</span><div><b style="font-size:14px">A quick game, then your plans</b><div class="sub">About 5–7 minutes in all</div></div></div></div></div>
         <button class="btn" data-next>Start with Gers</button></div>` },
 
     { ch: 'md2', title: 'The club\'s kick-off video, inside the chat', tags: ['club'],
-      note: 'Matchday-2 opens with a short video from a club figure (a player, coach or legend). Real footage the club films, never AI. Here it is a placeholder. It ends with a call to play.',
+      note: 'Matchday-2 opens with a short video from a club figure. Here: the chairman, Andrew Cavenagh. Real footage the club films, never AI. Here it is a placeholder with a club photo. It ends with a call to play.',
       club: 'One kick-off video per match', logged: 'Played, watched to the end, skipped',
       render: (p) => `${gersHead('Matchday-2 · Cup final', 1)}<div class="body">${togo(2, p)}
         <div class="ask" style="margin-top:4px;font-size:20px">Morning ${p.name}! Two sleeps till the final.</div>
-        <div class="say">Your countdown kicks off with a message from <b>[club figure]</b>.</div>
-        <div class="video"><span class="ph">VIDEO PLACEHOLDER</span><span class="play">${play}</span><b>Your Matchday-2 kick-off</b><small>[Club figure] · about 0:45 · real club footage</small></div>
+        <div class="say">Your countdown kicks off with a message from the Rangers chairman, <b>Andrew Cavenagh</b>.</div>
+        <div class="video photo" style="--bg:url('${CAV}')"><span class="ph">VIDEO PLACEHOLDER</span><span class="play">${play}</span><b>Your Matchday-2 kick-off</b><small>Andrew Cavenagh · about 0:45 · real club footage</small></div>
         <div class="chips"><button class="chip on" data-next>Let's play</button><button class="chip">Watch later</button></div></div>${gersFoot()}` },
 
     { ch: 'md2', title: 'Their call: score and first scorer', tags: ['real', 'fake'],
-      note: 'A free prediction: score and first scorer. The scorer chips are the real current squad. No odds, no stakes. "Not sure yet" counts as an answer.',
+      note: 'A free prediction: score and first scorer. The scorer chips are the real current squad. No odds, no stakes. "Can\'t call it" counts as an answer.',
       club: 'Squad from the data provider', logged: 'The call and the first scorer',
       render: (p) => `${gersHead('Matchday-2 · Cup final', 2)}<div class="body">${togo(2, p)}
         <div class="say">Game on. It starts with your call.</div><div class="ask">How does Sunday finish?</div>
         <div class="card score"><div><img src="${crest(62)}" class="crestimg" alt=""> Rangers<div class="box">${p.call[0]}</div></div><span style="color:#9aa3b2">–</span><div><img src="${crest(OID)}" class="crestimg" alt=""> Hibs<div class="box">${p.call[1]}</div></div></div>
         <div class="ask" style="margin-top:2px">And who scores first?</div>
-        ${chips(['Naderi', 'Kelsy', 'Gassama', 'Raskin', 'Hibs first', 'Not sure yet'], p.first)}
+        ${chips(['Naderi', 'Kelsy', 'Gassama', 'Raskin', 'Hibs first', "Can't call it"], p.first)}
         <div class="sub">Naderi has ${P[37538366].goals} league goals this season, Kelsy ${P[37567226].goals}.</div></div>${gersFoot()}` },
 
     { ch: 'md2', title: 'Their pick: one card, chosen for this fan', tags: ['real'],
       note: 'Gers picks one card through a tool and only says why. Every number comes from the data file built from the data provider; Gers never types a fact. Calum gets the numbers, Aileen her player, Jim the history.',
       club: 'Card templates on or off', logged: 'Pick shown, opened, why picked',
       render: (p) => {
-        const intro = { numbers: "You're into the analytics, so here's Rangers v Hibs in numbers.", players: `You're all about the players, so here's how ${favP(p).name} is doing.`, history: "You love the history, so here's this fixture over the years." }[p.pick];
+        const intro = { numbers: "You're into the analytics, so here's Rangers v Hibs in numbers.", players: `${favP(p).name.split(' ').slice(-1)[0]} is your favourite player, so here's how he's doing.`, history: "You love the history, so here's this fixture over the years." }[p.pick];
         const card = { numbers: numbersCard(), players: playerCard(p.fav) + `<div class="card"><div class="k">Hibs' danger man</div><div class="pl sm" style="margin-top:6px"><img src="${photo(boyle.pid)}" alt=""><div><b>${boyle.player}</b><div class="sub">${boyle.goals} league goals, joint top for Hibs</div></div></div></div>`, history: historyCard() }[p.pick];
         return `${gersHead('Matchday-2 · Cup final', 3)}<div class="body"><div class="say">${p.call[0]}–${p.call[1]} ${p.call[0] > p.call[1] ? 'to us' : ''}. I'll hold you to that.</div><div class="ask">${intro}</div>${card}
-        <div class="chips"><button class="chip sm">See it all</button><button class="chip sm on" data-next>On to the game</button></div></div>${gersFoot()}`;
+        <div class="chips">${seeAll({ numbers: 'numbers', players: 'player', history: 'history' }[p.pick])}<button class="chip sm on" data-next>On to the game</button></div></div>${gersFoot()}`;
       } },
 
     { ch: 'md2', title: 'A quick game round, inside the chat', tags: ['real'],
-      note: 'Rounds are cards in the chat, picked from the fan\'s data. The app marks each answer from the data file; Gers only reacts. Tap an answer to try it.',
+      note: 'Rounds are cards in the chat, built from data the fan has not seen yet in this countdown. The app marks each answer from the data file; Gers only reacts. Tap an answer to try it, then Next question.',
       club: 'Question bank from the data file', logged: 'Each answer and the score',
       render: (p) => {
-        const q = {
-          numbers: ['In which spell have Rangers scored most league goals this season?', ['0–15 mins', '30–45 mins', '75–90 mins'], 2, `Right. ${R.scoringMinutes['75-90']} of their ${R.goals} goals came after 75 minutes.`],
-          players: [`How many league assists does ${favP(p).name} have this season?`, ['2', '4', '6'], 1, `Right. ${favP(p).assists} assists, and ${favP(p).keyPasses} key passes.`],
-          history: ['How many of the last 5 league meetings with Hibs did Rangers win?', ['1', '2', '4'], 1, `Right, two. The latest was six days ago: Hibs 1–2 Rangers at Easter Road.`],
+        const fav = PS(p.fav);
+        const Q = {
+          numbers: [
+            ["Who is Rangers' highest-rated player in the league this season?", ['Ryan Naderi', 'Emmanuel Fernandez', 'Djeidi Gassama'], 1, `Right. Fernandez averages ${RS.best.rating}, the best in the squad.`],
+            [`Naderi has ${naderi.goals} league goals. How many was he expected to score from his chances (xG)?`, ['7.5', '11.5', '14.5'], 1, `Right, ${naderi.xg}. He's slightly behind his chances, so there could be more in him.`],
+            ['In how many league games have Rangers failed to score this season?', ['None', '2', '4'], 0, `Right. Rangers have scored in all ${RS.won + RS.drawn + RS.lost} league games.`],
+          ],
+          players: [
+            [`${favP(p).name} plays international football for which country?`, ['France', 'Mauritania', 'Senegal'], 1, `Right. Born in France, he plays for ${X.nat[p.fav]}.`],
+            [`How many successful dribbles has ${favP(p).name.split(' ').slice(-1)[0]} made in the league this season?`, ['12', '28', '41'], 1, `Right, ${fav.dribbles}. That's more than one a game.`],
+            [`Rangers have had ${RS.pens[1]} league penalties this season. How many did they score?`, ['4', '5', '6'], 1, `Right, ${RS.pens[0]} from ${RS.pens[1]}. Naderi has taken ${naderi.pens} of them.`],
+          ],
+          history: [
+            ["What's Rangers' biggest league win over Hibs since 2005?", ['4–0', '5–1', '6–1'], 2, `Right. ${score(bigWin)} at Ibrox, ${fmtDate(bigWin.date)}.`],
+            ['The highest-scoring Rangers v Hibs game since 2005 finished...', ['3–3', '4–4', '5–5'], 2, `Right. ${score(mostGoals)} at Easter Road, ${fmtDate(mostGoals.date)}.`],
+            ['The last time these two met in a cup final, who won?', ['Rangers', 'Hibs', 'It went to penalties'], 1, `Right. Hibs 3–2 in the Scottish Cup final at Hampden, ${fmtDate(cupFinal.date)}. Sunday is a chance to put that right.`],
+          ],
         }[p.pick];
-        return `${gersHead('Matchday-2 · Cup final', 4)}<div class="body"><div class="say">Right, quick fire. Three on that.</div>
-        <div class="card"><div class="kb">Quick fire · 1 of 3</div><div class="h" style="font-size:16px">${q[0]}</div><div style="display:grid;gap:8px;margin-top:10px" data-quiz="${q[2]}">${q[1].map((o, i) => `<button class="opt" data-ans="${i}"><i></i>${o}</button>`).join('')}</div>
-        <div class="sub quiz-res" style="margin-top:8px;display:none"><b style="color:#137a3a">${q[3]}</b></div></div>
-        <div class="say">One down. Two more, then this or that.</div></div>${gersFoot()}`;
+        return `${gersHead('Matchday-2 · Cup final', 4)}<div class="body"><div class="say">Right, quick fire. Three new ones for you.</div>
+        ${Q.map((q, n) => `<div class="card qcard" ${n ? 'hidden' : ''}><div class="kb">Quick fire · ${n + 1} of 3</div><div class="h" style="font-size:16px">${q[0]}</div><div style="display:grid;gap:8px;margin-top:10px" data-quiz="${q[2]}">${q[1].map((o, i) => `<button class="opt" data-ans="${i}"><i></i>${o}</button>`).join('')}</div>
+        <div class="sub quiz-res" style="margin-top:8px;display:none"><b style="color:#137a3a">${q[3]}</b>${n < 2 ? '<div class="chips" style="margin-top:8px"><button class="chip sm on" data-qnext>Next question</button></div>' : ''}</div></div>`).join('')}
+        <div class="say">Then this or that, and your plans.</div></div>${gersFoot()}`;
       } },
 
     { ch: 'md2', title: 'Their plans, then "Matchday ready"', tags: ['fake'],
@@ -248,35 +278,45 @@
         ${chips(['Hampden', 'A pub', 'At home', 'Not sure yet', 'Prefer not to share'], p.follow === 'At Ibrox' ? 'Hampden' : p.follow === 'From abroad' ? 'A pub' : 'At home')}
         ${me(`${p.plans.where}, with ${p.plans.with.charAt(0).toLowerCase() + p.plans.with.slice(1)}`)}
         <div class="card blue"><div class="k">Matchday ready</div><div class="h">You're set for the final, ${p.name}</div>
-        <div class="row2" style="border-color:rgba(255,255,255,.2)"><span style="color:#cfe0ff">Your call</span><b>${p.call[0]}–${p.call[1]} · ${firstLabel(p)} first</b></div>
+        <div class="row2" style="border-color:rgba(255,255,255,.2)"><span style="color:#cfe0ff">Your call</span><b>${p.call[0]}–${p.call[1]} · ${firstLabel(p)}</b></div>
         <div class="row2" style="border-color:rgba(255,255,255,.2)"><span style="color:#cfe0ff">Watching</span><b>${p.plans.where}</b></div>
         <div class="row2" style="border-color:rgba(255,255,255,.2)"><span style="color:#cfe0ff">Next</span><b>Matchday-1 opens Sat ${p.opens}</b></div></div></div>${gersFoot()}` },
 
     { ch: 'md1', title: 'Matchday-1: picked for you, plus one wildcard', tags: ['real'],
-      note: 'No agent on Matchday-1. Two cards picked for the fan plus one wildcard from outside their interests, from the pilot set: the match in numbers, your player, the history of this fixture. Templates filled by code from the data file, each with one simple chart.',
+      note: 'No agent on Matchday-1. Two cards picked for the fan plus one wildcard from outside their interests. Nothing repeats what the fan already saw on Matchday-2 for this match. Templates filled by code from the data file.',
       club: 'Card types on or off', logged: 'Shown, opened, why picked',
       render: (p) => {
-        const simpleNumbers = `<div class="card"><div class="k">The match in numbers</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-top:6px"><span class="kb">Rangers</span><span class="k">Hibs</span></div>${cmp('League position', RT.pos, HT.pos, 70)}${cmp('Goals this league season', R.goals, H.goals)}${cmp('Clean sheets', R.cleanSheets, H.cleanSheets)}</div>`;
+        const detail = `<div class="card"><div class="k">The match in numbers: the detail</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-top:6px"><span class="kb">Rangers</span><span class="k">Hibs</span></div>
+          ${cmp('Corners per game', RS.corners, HS.corners)}${cmp('Dangerous attacks per game', RS.attacksPG, HS.attacksPG)}${cmp('Games where both teams scored', RS.btts + '%', HS.btts + '%', RS.btts / (RS.btts + HS.btts) * 100)}${cmp('Penalties scored', RS.pens[0] + '/' + RS.pens[1], HS.pens[0] + '/' + HS.pens[1], 50)}
+          <div class="sub" style="margin-top:8px">Hibs have failed to score in ${HS.noGoal} league games; Rangers in none.</div></div>`;
+        const scorers = `<div class="card"><div class="k">Who scores Rangers' goals</div><div class="h" style="font-size:16px">${rScorers.length} different league scorers this season</div>${rScorers.slice(0, 5).map((x) => `<div class="pl sm" style="margin-top:8px"><img src="${photo(x.id)}" alt=""><div style="flex:1"><b>${x.name}</b><div class="sub">#${x.num} · ${x.pos}</div></div><b style="font-size:18px">${x.g}</b></div>`).join('')}</div>`;
+        const eras = `<div class="card"><div class="k">Then and now</div><div class="h" style="font-size:16px">Rangers v Hibs, two eras</div>
+          <div class="row2"><span>2005–2012 · ${era1.n} games</span><b>W${era1.w} D${era1.d} L${era1.l}</b></div><div class="row2"><span>Since 2021 · ${era2.n} games</span><b>W${era2.w} D${era2.d} L${era2.l}</b></div>
+          <div class="sub" style="margin-top:6px">Then: Rangers won ${Math.round(era1.w / era1.n * 100)}% of meetings. Since 2021: ${Math.round(era2.w / era2.n * 100)}%.</div></div>`;
+        const coaches = `<div class="card"><div class="k">The dugouts</div><div class="row2"><span>Rangers</span><b>${R.coach}</b></div><div class="row2"><span>Hibs</span><b>${H.coach}</b></div><div class="sub" style="margin-top:6px">Rangers: ${RS.won} wins, ${RS.drawn} draws, ${RS.lost} defeat in the league. Hibs: ${HS.won}, ${HS.drawn}, ${HS.lost}.</div></div>`;
         const picked = {
-          numbers: playerCard(p.fav) + minutesCard(),
-          players: playerCard(p.fav) + simpleNumbers,
-          history: historyCard() + last5List(),
+          numbers: minutesCard() + detail,
+          players: scorers + teamNews(),
+          history: eras + tableCard(),
         }[p.pick];
         const wild = {
-          numbers: `<div class="card dash"><div class="k">+1 · The history of this fixture</div><div class="h" style="font-size:15px">${M.h2hTotals.w} Rangers wins in ${M.h2hTotals.n} league meetings since ${M.h2hTotals.since.slice(0, 4)}</div><div class="sub">Latest: Hibs 1–2 Rangers, Easter Road, ${fmtDate('2026-12-07')}. Something different, to see if you like history too.</div></div>`,
-          players: `<div class="card dash"><div class="k">+1 · The history of this fixture</div><div class="h" style="font-size:15px">Rangers have won ${last5Wins} of the last 5 league meetings</div><div class="sub">Something different, to see if you like history too.</div></div>`,
+          numbers: `<div class="card dash"><div class="k">+1 · The history of this fixture</div><div class="h" style="font-size:15px">${M.h2hTotals.w} Rangers wins in ${M.h2hTotals.n} meetings since ${M.h2hTotals.since.slice(0, 4)}</div><div class="sub">Latest: Hibs 1–2 Rangers, Easter Road, ${fmtDate('2026-12-07')}. Something different, to see if you like history too.</div></div>`,
+          players: `<div class="card dash"><div class="k">+1 · The history of this fixture</div><div class="h" style="font-size:15px">Rangers' biggest win over Hibs since 2005: ${score(bigWin)}</div><div class="sub">At Ibrox, ${fmtDate(bigWin.date)}. Something different, to see if you like history too.</div></div>`,
           history: `<div class="card dash"><div class="k">+1 · Your player</div><div class="pl sm" style="margin-top:6px"><img src="${photo(p.fav)}" alt=""><div><b>${favP(p).name}</b><div class="sub">${favP(p).goals} goals, ${favP(p).tackles} tackles this season. Something different, to see if you like the players too.</div></div></div></div>`,
         }[p.pick];
         return `${pageHead('Matchday-1 · Preview', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">${togo(1, p)}<div class="kb">Picked for you</div>${picked}${wild}</div>${backFoot()}`;
       } },
 
     { ch: 'md1', title: 'Built on you, then the fan pulse', tags: ['real', 'fake'],
-      note: '"Built on you" starts from something the fan said on Matchday-2: their own call, checked against real data. Then two taps for the fan pulse. Calls stay on Matchday-2.',
+      note: '"Built on you" starts from the fan\'s own call on Matchday-2 and adds a fact they have not seen yet, from real data. Then two taps for the fan pulse. Calls stay on Matchday-2.',
       club: 'Pulse questions', logged: 'Confidence, what they look forward to',
       render: (p) => {
-        const built = p.first === 'Naderi' || p.first === 'Gassama'
-          ? `<div class="card blue"><div class="k">Your first scorer · ${p.first}</div><div class="h" style="font-size:20px">${P[p.first === 'Naderi' ? 37538366 : 37337029].goals} league goal${P[p.first === 'Naderi' ? 37538366 : 37337029].goals === 1 ? '' : 's'} this season</div><div class="sub">You picked ${p.first} on Friday. Your call: ${p.call[0]}–${p.call[1]}.</div></div>`
-          : `<div class="card blue"><div class="k">Your call · Rangers ${p.call[0]}–${p.call[1]} Hibs</div><div class="h" style="font-size:20px">${M.h2hTotals.d} of ${M.h2hTotals.n} league meetings since 2005 ended level</div><div class="sub">The last draw: Hibs ${lastDraw.ga}–${lastDraw.gf} Rangers, ${fmtDate(lastDraw.date)}. In a final, a draw means extra time.</div></div>`;
+        const gas = PS(37337029);
+        const built = {
+          calum: `<div class="card blue"><div class="k">Your call · 2–1, Naderi first</div><div class="h" style="font-size:20px">${naderi.pens} of Naderi's ${naderi.goals} league goals were penalties</div><div class="sub">Rangers have scored ${RS.pens[0]} of ${RS.pens[1]} league penalties this season. Both of his goals at Easter Road six days ago came from the spot.</div></div>`,
+          aileen: `<div class="card blue"><div class="k">Your call · 2–0, Gassama first</div><div class="h" style="font-size:20px">Gassama is due one: ${gas.goals} league goal from ${gas.xg} expected</div><div class="sub">For 2–0, Rangers need a clean sheet. Hibs have failed to score in ${HS.noGoal} of their ${HS.won + HS.drawn + HS.lost} league games.</div></div>`,
+          jim: `<div class="card blue"><div class="k">Your call · 1–1</div><div class="h" style="font-size:20px">Rangers and Hibs have drawn 1–1 ${ones.length} times since 2005</div><div class="sub">The last one: ${score(ones[0])}, ${fmtDate(ones[0].date)}. In a final, 1–1 means extra time, then maybe penalties.</div></div>`,
+        }[p.id];
         return `${pageHead('Matchday-1 · Preview', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body"><div class="kb">Built on you</div>${built}
         <div class="kb">Fan pulse</div><div class="card"><div class="h" style="font-size:16px;margin-top:0">Confident about tomorrow?</div><div class="scale" data-single>${[1, 2, 3, 4, 5].map((n) => `<span class="${n === p.confidence ? 'on' : ''}">${n}</span>`).join('')}</div><div class="slider-l" style="margin-top:4px"><span>Nervy</span><span>Confident</span></div></div>
         <div class="card"><div class="h" style="font-size:16px;margin-top:0">Most looking forward to?</div>${chips(['The players', 'The atmosphere', 'The tactical battle', 'Behind the scenes'], p.looking)}</div></div>${backFoot()}`;
@@ -289,7 +329,7 @@
         <div class="card"><div class="h" style="font-size:16px;margin-top:0">Before kick-off tomorrow I'll...</div><div class="sub" style="margin-bottom:8px">Optional</div>${chips(['Wear the strip', 'Pre-match pint', 'Food at the ground', 'Build-up show', 'Travel in'], p.before)}</div>
         <div class="card"><div class="k">How MyGers feel · 19 answers <span class="example">made up</span></div>
         <div class="hbar"><span>Confident (4–5)</span><div class="t"><i style="width:63%"></i></div><b>63%</b></div><div class="hbar"><span>In between (3)</span><div class="t"><i style="width:26%"></i></div><b>26%</b></div><div class="hbar"><span>Nervy (1–2)</span><div class="t"><i style="width:11%"></i></div><b>11%</b></div></div>
-        <div class="card"><div class="k">How MyGers called it</div><div class="row2"><span>Most picked</span><b>2–1 · Naderi first</b></div><div class="row2"><span>Your call</span><b>${p.call[0]}–${p.call[1]} · ${firstLabel(p)} first</b></div></div></div>${backFoot()}` },
+        <div class="card"><div class="k">How MyGers called it</div><div class="row2"><span>Most picked</span><b>2–1 · Naderi first</b></div><div class="row2"><span>Your call</span><b>${p.call[0]}–${p.call[1]} · ${firstLabel(p)}</b></div></div></div>${backFoot()}` },
 
     { ch: 'md', title: 'Matchday: "Your Sunday" first', tags: ['fake', 'club'],
       note: 'Matchday opens with the fan\'s own plan from Matchday-2 and a one-tap "still on?". Kick-off in the fan\'s time zone. Then 2–3 behind-the-scenes clips the club films (placeholders here).',
@@ -297,15 +337,17 @@
       render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final today · ${kickFor(p)}</div></div>
         <div class="card"><div class="k">Your Sunday</div><div class="row2"><span>Where</span><b>${p.plans.where}</b></div><div class="row2"><span>With</span><b>${p.plans.with}</b></div><div class="row2"><span>Kick-off</span><b>${kickFor(p)}</b></div></div>
-        <div class="chips"><button class="chip on">Still on</button><button class="chip">Change something</button></div>
+        <div class="chips"><button class="chip on">Still on</button><button class="chip" data-goto="12">Change something</button></div>
         ${p.id === 'calum' ? `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pint on the south side</div><div class="h" style="font-size:20px">Leave by 14:15 for kick-off</div><div class="sub">Gates open [time from the club]</div></div>` : `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg> The build-up show</div><div class="h" style="font-size:20px">Starts [time from the club] ${p.tz === 'UK' ? '' : 'your time'}</div><div class="sub">Live on Premier Sports</div></div>`}
         <div class="video photo" style="--bg:url(img/photos/stadium.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>The squad leaves Ibrox for Hampden</b><small>Filmed this morning · 0:35</small></div></div>${backFoot()}` },
 
     { ch: 'md', title: 'A message from their legend', tags: ['club'],
       note: 'The legend the fan picked in onboarding. Legends record real clips at the stadium, briefed and comfortable with what they say; nothing is AI-made. This is a placeholder.',
       club: 'Legends and their clips', logged: 'Played, watched to the end',
-      render: (p) => `${pageHead('Matchday · Access', 'A message for you')}<div class="body"><div class="video tall photo" style="--bg:url(img/photos/${p.legend.toLowerCase()}-hero.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>${p.legendFull} has a message for you</b><small>Your legend · 0:30 · real recording, placeholder here</small></div>
-        <div class="sub">Recorded for fans who picked ${p.legendFull}.</div></div>${backFoot()}` },
+      render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
+        <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final today · ${kickFor(p)}</div></div>
+        <div class="legend-intro"><small>JUST FOR YOU, ${p.name.toUpperCase()}</small><b>${p.legendFull} has a message for you</b><span>Your all-time legend, on the morning of the final.</span></div>
+        <div class="video tall photo" style="--bg:url(img/photos/${p.legend.toLowerCase()}-hero.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>Over to you, ${p.legend}</b><small>0:30 · real recording, placeholder here</small></div></div>${backFoot()}` },
 
     { ch: 'after', title: 'The next morning: match cards on top', tags: ['real', 'fake'],
       note: 'Nothing arrives on match night. The next morning the fan sees up to 2 match cards, matched to how deep they go, with Gers waiting below. The match has not been played yet, so this result is an example.',
@@ -317,10 +359,15 @@
         const deep = {
           calum: `<div class="card"><div class="kb">Who was on top <span class="example">example</span></div><div class="stats"><div><b>1.9 v 1.1</b>xG</div><div><b>18 v 9</b>Shots</div><div><b>58%</b>Possession</div></div><div class="sub" style="margin-top:8px">The late goal fits the pattern: ${R.scoringMinutes['75-90']} of Rangers' ${R.goals} league goals before today came after 75 minutes.</div></div>`,
           aileen: `<div class="card"><div class="kb">Your player <span class="example">example</span></div><div class="pl" style="margin-top:6px"><img src="${photo(37337029)}" alt=""><div><div class="h" style="margin:0">Djeidi Gassama</div><div class="sub">Scored the winner · rated 8.0</div></div></div><div class="stats"><div><b>1</b>Goal</div><div><b>3</b>Key passes</div><div><b>4</b>Dribbles</div></div></div>`,
-          jim: '',
+          jim: `<div class="card"><div class="kb">Where this one sits <span class="example">example</span></div>
+            <div class="h" style="font-size:17px">Rangers' ${M.h2hTotals.w + 1}${['th','st','nd','rd'][((M.h2hTotals.w + 1) % 100 > 10 && (M.h2hTotals.w + 1) % 100 < 14) ? 0 : Math.min((M.h2hTotals.w + 1) % 10, 4) % 4] || 'th'} win over Hibs since 2005</div>
+            <div class="row2"><span>Last cup final v Hibs</span><b>Hibs 3–2 · 2016 Scottish Cup</b></div>
+            <div class="row2"><span>Two wins in a week</span><b>Easter Road 2–1, Hampden 2–1</b></div>
+            <div class="row2"><span>All meetings since 2005</span><b>W${M.h2hTotals.w + 1} D${M.h2hTotals.d} L${M.h2hTotals.l}</b></div>
+            <div class="sub" style="margin-top:6px">Ten years on from that Hampden final, the cup goes the other way.</div></div>`,
         }[p.id];
-        return `${pageHead('After the final, Rangers 2–1 Hibs · Mon 14 Dec', 'Your match')}<div class="body">${story}${deep}
-          <div class="card" style="border:2px solid #0032A0" data-next><div class="pl sm"><i class="gav"></i><div><b>Gers: got two minutes on your countdown?</b><div class="sub">Just below your cards</div></div></div></div></div>${backFoot()}`;
+        return `${pageHead('After the final, Rangers 2–1 Hibs · Mon 14 Dec', 'Match summary')}<div class="body">${story}${deep}
+          <div class="card" style="border:2px solid #0032A0" data-next><div class="pl sm"><i class="gav"></i><div><b>Got two minutes for feedback?</b><div class="sub">Tell Gers how your countdown went</div></div></div></div></div>${backFoot()}`;
       } },
 
     { ch: 'after', title: 'Feedback with Gers: five questions, nothing else', tags: ['fake'],
@@ -341,12 +388,33 @@
         ${bub("Got it. Last one: anything you'd tell the club about this countdown?")}${me({ calum: 'Keep the legend videos coming', aileen: 'More from the players please, and a Toronto shout-out!', jim: 'Lovely idea. My grandson set it up for me' }[p.id])}
         ${bub(`Thanks ${p.name}, that's everything. I'll pass it on. Your Hearts countdown opens Fri 18 Dec, ${p.opens}.`)}
         <div class="lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> This chat is closed. You can read it back any time.</div>
-        <div class="card"><div class="k">Next match</div><div class="match" style="margin-top:6px"><img src="${crest(62)}" alt=""><div style="flex:1"><div class="h" style="margin:0">Rangers v Hearts</div><div class="sub">Sun 20 Dec · 14:30 · Ibrox Stadium</div></div><img src="img/crests/314.png" alt="Hearts crest"></div></div>
-        <a class="btn ghost" href="club.html" style="text-decoration:none">Now see the club's view →</a></div>${ansFoot('Chat closed')}` },
+        <div class="card"><div class="k">Next match</div><div class="match" style="margin-top:6px"><img src="${crest(62)}" alt=""><div style="flex:1"><div class="h" style="margin:0">Rangers v Hearts</div><div class="sub">Sun 20 Dec · 14:30 · Ibrox Stadium</div></div><img src="img/crests/314.png" alt="Hearts crest"></div></div></div>${ansFoot('Chat closed')}` },
   ];
 
   /* ---------- state and drawing ---------- */
-  const state = { persona: 'calum', step: 0 };
+  const state = { persona: 'calum', step: 0, sub: null };
+  const subHead = (small, title) => `<div class="ph-h bar"><button class="sback" data-unsub aria-label="Back">${backIc}</button><div class="t"><small>${small}</small><b>${title}</b></div></div>`;
+  const SUBS = {
+    squad: (p) => `${subHead('Getting to know you', 'The Rangers squad')}<div class="body"><div class="sub">Pick anyone in the current squad. ${X.squad.length} players, from the data provider.</div>
+      <div class="squad" data-single>${X.squad.map((x) => `<button class="sq ${x.id === p.fav ? 'on' : ''}"><img src="${photo(x.id)}" alt=""><b>${x.name.split(' ').slice(-1)[0]}</b><small>#${x.num ?? '–'} · ${x.pos}</small></button>`).join('')}</div>
+      <button class="btn" data-unsub>Done</button></div>`,
+    numbers: (p) => `${subHead('Matchday-2 · See it all', 'Rangers v Hibs in numbers')}<div class="body">${numbersCard()}
+      <div class="card"><div class="k">The season so far</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-top:6px"><span class="kb">Rangers</span><span class="k">Hibs</span></div>
+      ${cmp('League position', RT.pos, HT.pos, 70)}${cmp('Points', RT.pts, HT.pts)}${cmp('Wins', RS.won, HS.won)}${cmp('Goals scored', RT.gf, HT.gf)}${cmp('Goals conceded', RT.ga, HT.ga)}${cmp('Expected goals (xG)', R.xg, H.xg)}${cmp('Clean sheets', R.cleanSheets, H.cleanSheets)}</div>
+      <div class="card"><div class="k">Recent form, league</div><div class="row2"><span>Rangers</span>${form(M.recent[62].slice(0, 5).map((x) => x.r))}</div><div class="row2"><span>Hibs</span>${form(M.recent.opp.slice(0, 5).map((x) => x.r))}</div></div>
+      <div class="sub">Scottish Premiership data from the data provider.</div></div>`,
+    player: (p) => {
+      const x = favP(p), s = PS(p.fav), q = SQ[p.fav] || {};
+      return `${subHead('Matchday-2 · See it all', x.name)}<div class="body">${playerCard(p.fav, 'Your favourite player')}
+      <div class="card"><div class="k">The full season, league</div><div class="stats"><div><b>${s.apps}</b>Games</div><div><b>${s.mins}</b>Minutes</div><div><b>${s.shots}</b>Shots</div><div><b>${s.onTarget}</b>On target</div><div><b>${s.bigChances}</b>Big chances made</div><div><b>${s.duels}</b>Duels won</div><div><b>${s.interceptions}</b>Interceptions</div><div><b>${s.passes}</b>Passes</div><div><b>${s.best}</b>Best rating</div></div></div>
+      <div class="card"><div class="k">About him</div><div class="row2"><span>Position</span><b>${q.pos || x.pos}</b></div><div class="row2"><span>Shirt</span><b>#${x.num}</b></div><div class="row2"><span>Nationality</span><b>${q.nat || ''}</b></div></div>
+      <div class="card"><div class="k">Hibs' danger man</div><div class="pl sm" style="margin-top:6px"><img src="${photo(boyle.pid)}" alt=""><div><b>${boyle.player}</b><div class="sub">${boyle.goals} league goals, joint top for Hibs</div></div></div></div></div>`;
+    },
+    history: (p) => `${subHead('Matchday-2 · See it all', 'Rangers v Hibs since 2005')}<div class="body">${historyCard()}
+      <div class="card"><div class="k">Home and away</div><div class="row2"><span>Rangers at home · ${homeRec.n}</span><b>W${homeRec.w} D${homeRec.d} L${homeRec.l}</b></div><div class="row2"><span>Rangers away · ${awayRec.n}</span><b>W${awayRec.w} D${awayRec.d} L${awayRec.l}</b></div><div class="row2"><span>Goals</span><b>Rangers ${goalsFor}, Hibs ${goalsAg}</b></div></div>
+      <div class="card"><div class="k">The last ten meetings</div>${A.slice(0, 10).map((x) => `<div class="row2"><span>${fmtDate(x.date)}${x.comp === 'Premiership' ? '' : ' · ' + x.comp}</span><b>${score(x)}</b></div>`).join('')}</div>
+      <div class="sub">League, Scottish Cup and play-off meetings in the data provider's records.</div></div>`,
+  };
   const fromHash = () => {
     const [pp, ss] = location.hash.replace('#', '').split('/');
     if (PERSONAS[pp]) state.persona = pp;
@@ -376,21 +444,26 @@
   }
   function draw() {
     const s = STEPS[state.step], p = PERSONAS[state.persona];
-    $('#phone').innerHTML = s.render(p);
+    $('#phone').innerHTML = state.sub ? SUBS[state.sub](p) : s.render(p);
     $('#count').textContent = `${state.step + 1} / ${STEPS.length}`;
     $('#prev').disabled = state.step === 0;
-    $('#next').textContent = state.step === STEPS.length - 1 ? 'Club view →' : 'Next';
+    $('#next').textContent = 'Next';
+    $('#next').disabled = state.step === STEPS.length - 1 && !state.sub;
     drawSide(); drawNote(); toHash();
     const b = $('#phone .body'); if (b) b.scrollTop = 0;
   }
-  const go = (n) => { if (n >= STEPS.length) { location.href = 'club.html'; return; } state.step = Math.max(0, n); draw(); };
+  const go = (n) => { state.sub = null; state.step = Math.max(0, Math.min(STEPS.length - 1, n)); draw(); };
 
   document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-persona],[data-step],#prev,#next,[data-next],[data-prev],.chip,.pcard,.legend,.scale span,.opt');
+    const el = e.target.closest('[data-persona],[data-step],#prev,#next,[data-next],[data-prev],[data-sub],[data-unsub],[data-goto],[data-qnext],.chip,.pcard,.legend,.scale span,.opt,.sq');
     if (!el) return;
-    if (el.dataset.persona) { state.persona = el.dataset.persona; draw(); return; }
+    if (el.dataset.persona) { state.persona = el.dataset.persona; state.sub = null; draw(); return; }
+    if (el.dataset.sub) { state.sub = el.dataset.sub; draw(); return; }
+    if (el.hasAttribute('data-unsub')) { state.sub = null; draw(); return; }
+    if (el.dataset.goto) { go(Number(el.dataset.goto)); return; }
+    if (el.hasAttribute('data-qnext')) { const c = el.closest('.qcard'), n = c.nextElementSibling; if (n && n.classList.contains('qcard')) { n.hidden = false; n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } el.parentElement.remove(); return; }
     if (el.dataset.step) { menu(false); go(Number(el.dataset.step)); return; }
-    if (el.id === 'prev' || el.hasAttribute('data-prev')) { go(state.step - 1); return; }
+    if (el.id === 'prev' || el.hasAttribute('data-prev')) { if (state.sub) { state.sub = null; draw(); return; } go(state.step - 1); return; }
     if (el.id === 'next' || el.hasAttribute('data-next')) { go(state.step + 1); return; }
     if (el.classList.contains('opt')) {
       const box = el.parentElement, right = Number(box.dataset.quiz);
