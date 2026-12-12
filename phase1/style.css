@@ -218,4 +218,15 @@ body.menu .drawer{transform:none}body.menu .chscrim{display:block}
 .togo.big{min-height:78px}
 .togo.big .m{white-space:nowrap}
 
-.signin-crest{display:block;width:92px;height:92px;object-fit:contain;margin:22px auto 18px;flex:none}
+.signin-crest{display:block;width:124px;height:124px;object-fit:contain;margin:18px auto 14px;flex:none}
+
+/* welcome back, as in the design (1.2, every later sign-in), scaled 1.3x */
+.body.wback{background:#0032a0;padding-top:39px;cursor:pointer;color:#fff}
+.wb-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.wb-crest{width:94px;height:94px;object-fit:contain}
+.wb-mid b{font-size:31px;letter-spacing:-.02em}
+.wb-mid span{font-size:16px;opacity:.9}
+.wb-bar{width:156px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden}
+.wb-bar i{display:block;width:0;height:100%;border-radius:3px;background:#fff;animation:wbfill 2s linear forwards}
+@keyframes wbfill{to{width:100%}}
+.wb-skip{text-align:center;font-size:14px;color:rgba(255,255,255,.7);padding:14px 0 8px}

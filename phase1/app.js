@@ -204,6 +204,11 @@
         <div class="card"><div class="k">Your invites</div><div class="list"><div class="it"><span class="num g">1</span><div><b style="font-size:14px">Not used yet</b><div class="sub">You have 2 in Phase 1</div></div></div><div class="it"><span class="num g">2</span><div><b style="font-size:14px">Not used yet</b></div></div></div></div>
         <div class="lock" style="margin-top:auto">Not a member? We can't invite them yet.</div></div>${backFoot()}` },
 
+    { ch: 'md2', title: 'Coming back: welcome back', tags: ['fake'],
+      note: 'Every later visit after the first sign-in. The fan stays signed in on their phone, so there is no code again. A short welcome-back screen says what is open now, then goes straight to home after about 2 seconds. A tap skips it.',
+      club: 'Colours, crest', logged: 'Visits',
+      render: (p) => `<div class="body wback" data-next><div class="wb-mid"><img src="${crest(62)}" alt="Rangers crest" class="wb-crest"><b>Welcome back, ${p.name}</b><span>Cup final countdown · Matchday-2 is open</span><div class="wb-bar"><i></i></div></div><div class="wb-skip">Tap to skip</div></div>` },
+
     { ch: 'md2', title: 'Home, Matchday-2 open', tags: ['real', 'fake'],
       note: 'Friday, at the time the fan picked. One conversation with Gers: their call, a pick made for them, a quick game, their plans. About 5 to 7 minutes.',
       club: 'Pieces tagged by interest', logged: 'Opens, what was picked and why',
@@ -338,7 +343,7 @@
       render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final · today ${p.tz === 'UK' ? '15:00' : '10:00'}</div></div>
         <div class="card"><div class="k">Your Sunday</div><div class="row2"><span>Where</span><b>${p.plans.where}</b></div><div class="row2"><span>With</span><b>${p.plans.with}</b></div><div class="row2"><span>Kick-off</span><b>${kickFor(p)}</b></div></div>
-        <div class="chips"><button class="chip on">Still on</button><button class="chip" data-goto="12">Change something</button></div>
+        <div class="chips"><button class="chip on">Still on</button><button class="chip" data-goto="13">Change something</button></div>
         ${p.id === 'calum' ? `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pint on the south side</div><div class="h" style="font-size:20px">Leave by 14:15 for kick-off</div><div class="sub">Gates open 13:30</div></div>` : `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg> The build-up show</div><div class="h" style="font-size:20px">Starts ${p.tz === 'UK' ? '14:00' : '09:00 your time'}</div><div class="sub">Live on Premier Sports</div></div>`}
         <div class="video photo" style="--bg:url(img/photos/stadium.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>The squad leaves Ibrox for Hampden</b><small>Filmed this morning · 0:35</small></div></div>${backFoot()}` },
 
