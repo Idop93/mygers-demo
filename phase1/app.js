@@ -19,7 +19,7 @@
   const send = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg>';
   const backIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f1b2d" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>';
   const play = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#0032A0"><path d="M8 5v14l11-7z"/></svg>';
-  const bub = (t, tag = 'feedback') => `<div class="bub"><div class="who"><i class="gav sm"></i>Gers <span>· ${tag}</span></div>${t}</div>`;
+  const bub = (t, tag = 'feedback') => `<div class="bub"><div class="who"><i class="gav sm"></i>Gers${tag ? ` <span>· ${tag}</span>` : ''}</div>${t}</div>`;
   const me = (t) => `<div class="me">${t}</div>`;
   const dots = (n, of = 6) => `<div class="dots">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
   const chips = (items, on, attr = 'data-single') => `<div class="chips" ${attr}>${items.map((c) => `<button class="chip ${[].concat(on).includes(c) ? 'on' : ''}">${c}</button>`).join('')}</div>`;
@@ -194,7 +194,7 @@
       render: (p) => `${pageHead('MyGers', 'Hi ' + p.name)}<div class="body">${nextMatch()}
         <div class="days"><div class="day"><b>Matchday-2</b><span class="s">Prep<br>Opens Fri ${p.opens}</span></div><div class="day"><b>Matchday-1</b><span class="s">Preview<br>Sat ${p.opens}</span></div><div class="day"><b>Matchday</b><span class="s">Access<br>Sun ${p.opens}</span></div></div>
         <div class="card blue"><div class="k">Starts in 1 day 21 hrs</div><div class="h" style="font-size:20px">Your countdown to the final opens Friday at ${p.opens}</div><div class="sub">The time you picked (${p.tz === 'UK' ? 'UK' : 'Toronto'}). Change it any time.</div></div>
-        <div class="home-foot"><button class="inv" data-next>Invite · 2 left</button><i class="fab"></i></div></div>` },
+        <div class="home-foot"><button class="inv" data-next>Invite · 2 left</button><button class="fab" data-goto="7" aria-label="Ask Gers"></button></div></div>` },
 
     { ch: 'in', title: 'Invite a friend', tags: ['fake'],
       note: 'Fans invite friends from home, any time. The friend must be a MyGers member: the invite is checked against the club\'s member list on the server.',
@@ -203,6 +203,17 @@
         <div class="field">Friend's email<div class="box" style="color:#8a93a3">friend@example.com</div></div><button class="btn" data-next>Send invite</button>
         <div class="card"><div class="k">Your invites</div><div class="list"><div class="it"><span class="num g">1</span><div><b style="font-size:14px">Not used yet</b><div class="sub">You have 2 in Phase 1</div></div></div><div class="it"><span class="num g">2</span><div><b style="font-size:14px">Not used yet</b></div></div></div></div>
         <div class="lock" style="margin-top:auto">Not a member? We can't invite them yet.</div></div>${backFoot()}` },
+
+    { ch: 'in', title: 'Gers from home: ask any time', tags: ['fake'],
+      note: 'The Gers button sits in the same place on every home screen. A tap slides Gers up over home; closing it goes back to home. Facts come only from the club\'s data. The fan only ever sees Gers; behind it is the home agent, whose starters and answers are set in their own session. Gers here is the same AI in beta, and fans can\'t turn it off.',
+      club: 'Starter prompts, what Gers answers and refuses here', logged: 'Opened, messages, closed',
+      render: (p) => `${STEPS[5].render(p)}<div class="dim" data-goto="5"></div><div class="sheet"><div class="grab"></div>
+        <div class="gbar"><i class="gav"></i><div><b>Gers</b><small>Here when you want me</small></div><button class="sclose" data-goto="5" aria-label="Close">×</button></div>
+        <div class="sbody"><div class="ask" style="font-size:22px;margin:0">Hi ${p.name}. What's on your mind?</div><div class="sub" style="margin-top:-6px">Ask me about your countdown</div>
+        <div class="chips"><button class="chip on">When does my countdown open?</button><button class="chip">What happens on each day?</button><button class="chip">Change my start time</button></div>
+        ${me('When does my countdown open?')}
+        ${bub(`Friday at ${p.opens}, ${p.tz === 'UK' ? 'UK time' : 'your time in Toronto'}. That's Matchday-2 for the cup final against Hibs at Hampden on Sunday. I'll have your call, a pick for you and a quick game ready.`, '')}
+        </div><div class="foot"><div class="inp">Ask Gers...<span class="send">${send}</span></div></div></div>` },
 
     { ch: 'md2', title: 'Coming back: welcome back', tags: ['fake'],
       note: 'Every later visit after the first sign-in. The fan stays signed in on their phone, so there is no code again. A short welcome-back screen says what is open now, then goes straight to home after about 2 seconds. A tap skips it.',
@@ -343,7 +354,7 @@
       render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final · today ${p.tz === 'UK' ? '15:00' : '10:00'}</div></div>
         <div class="card"><div class="k">Your Sunday</div><div class="row2"><span>Where</span><b>${p.plans.where}</b></div><div class="row2"><span>With</span><b>${p.plans.with}</b></div><div class="row2"><span>Kick-off</span><b>${kickFor(p)}</b></div></div>
-        <div class="chips"><button class="chip on">Still on</button><button class="chip" data-goto="13">Change something</button></div>
+        <div class="chips"><button class="chip on">Still on</button><button class="chip" data-goto="14">Change something</button></div>
         ${p.id === 'calum' ? `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Pint on the south side</div><div class="h" style="font-size:20px">Leave by 14:15 for kick-off</div><div class="sub">Gates open 13:30</div></div>` : `<div class="card blue"><div class="k" style="display:flex;gap:6px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg> The build-up show</div><div class="h" style="font-size:20px">Starts ${p.tz === 'UK' ? '14:00' : '09:00 your time'}</div><div class="sub">Live on Premier Sports</div></div>`}
         <div class="video photo" style="--bg:url(img/photos/stadium.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>The squad leaves Ibrox for Hampden</b><small>Filmed this morning · 0:35</small></div></div>${backFoot()}` },
 
