@@ -51,13 +51,13 @@
   const content = [
     ['Matchday · Legend message', 'keep', 'Watched to the end 92%; the most-mentioned thing in the chats'],
     ['Matchday-2 · Kick-off video', 'keep', '88% watched to the end; 6% skipped to "watch later"'],
-    ['Matchday-1 · Players to watch', 'keep', '81% opened; picked for 28% of fans'],
+    ['Matchday-1 · Your player', 'keep', '81% opened; picked for 28% of fans'],
     ['Matchday-1 · When the goals come', 'keep', '74% opened; analytics fans open it 2 in 3 times'],
     ['Matchday · The squad arrives', 'keep', '79% watched to the end'],
     ['Matchday-2 · Numbers card', 'keep', '"See it all" tapped by 31%'],
-    ['Matchday-1 · Team news', 'keep', 'Opened most between 07:00 and 09:00'],
+    ['Matchday-1 · History of this fixture', 'keep', 'Opened most between 07:00 and 09:00'],
     ['Matchday-2 · Quick-fire game', 'watch', '22% stop at question 3; 41 fans said it felt long'],
-    ['Matchday-1 · The league table', 'watch', 'Opened by 38%; mostly history fans'],
+    ['Matchday-1 · The match in numbers', 'watch', 'Opened by 38%; mostly history fans'],
     ['Matchday · Build-up show reminder', 'watch', 'Only shown to fans at home or abroad; 54% tapped'],
     ['Matchday-1 · Past meeting wildcard', 'replace', 'Half skip it; "tell me about Saturday" in 23 chats'],
   ];

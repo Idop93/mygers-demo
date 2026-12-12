@@ -96,7 +96,7 @@
       <div class="sub">Goals by 15-minute spell, this league season</div>
       <div class="kb" style="margin-top:10px">Rangers · ${R.goals} goals</div><div class="mini-chart">${bars(R.scoringMinutes, '#0032A0')}</div>
       <div class="k" style="margin-top:10px">Hibs · ${H.goals} goals</div><div class="mini-chart">${bars(H.scoringMinutes, '#8e97a6')}</div>
-      <div class="why">Because you're into the analytics</div></div>`;
+</div>`;
   };
   const teamNews = () => `<div class="card"><div class="k">Team news · out injured</div><div class="row2"><span>Rangers</span><b>${R.out.join(', ')}</b></div><div class="row2"><span>Hibs</span><b>${H.out.slice(0, 5).join(', ')}</b></div><div class="sub" style="margin-top:6px">From the data provider's injury list. Line-ups come about an hour before kick-off.</div></div>`;
 
@@ -253,18 +253,19 @@
         <div class="row2" style="border-color:rgba(255,255,255,.2)"><span style="color:#cfe0ff">Next</span><b>Matchday-1 opens Sat ${p.opens}</b></div></div></div>${gersFoot()}` },
 
     { ch: 'md1', title: 'Matchday-1: picked for you, plus one wildcard', tags: ['real'],
-      note: 'No agent on Matchday-1. Two cards picked for the fan plus one wildcard from outside their interests. Templates filled by code from the data file; "because" lines come from rules.',
+      note: 'No agent on Matchday-1. Two cards picked for the fan plus one wildcard from outside their interests, from the pilot set: the match in numbers, your player, the history of this fixture. Templates filled by code from the data file, each with one simple chart.',
       club: 'Card types on or off', logged: 'Shown, opened, why picked',
       render: (p) => {
+        const simpleNumbers = `<div class="card"><div class="k">The match in numbers</div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-top:6px"><span class="kb">Rangers</span><span class="k">Hibs</span></div>${cmp('League position', RT.pos, HT.pos, 70)}${cmp('Goals this league season', R.goals, H.goals)}${cmp('Clean sheets', R.cleanSheets, H.cleanSheets)}</div>`;
         const picked = {
-          numbers: `<div class="card"><div class="k">Hibs' form · last 5 league games</div>${form(M.recent.opp.map((x) => x.r))}<div class="sub" style="margin-top:8px">${H.goals} goals in ${H.games} league games, ${HT.pos}th in the table, ${H.cleanSheets} clean sheet. Rangers have conceded the fewest in the league (${RT.ga}).</div><div class="why">Because you're into the analytics</div></div>${minutesCard()}`,
-          players: `<div class="card"><div class="k">Players to watch</div><div class="list">${[37538366, 37337029].map((id) => `<div class="it"><img src="${photo(id)}" alt="" style="width:44px;height:44px;border-radius:22px;background:#e9edf4"><div><b style="font-size:14.5px">${P[id].name}</b><div class="sub">${P[id].goals} goal${P[id].goals === 1 ? "" : "s"}, ${P[id].assists} assists this league season</div></div></div>`).join('')}<div class="it"><img src="${photo(boyle.pid)}" alt="" style="width:44px;height:44px;border-radius:22px;background:#e9edf4"><div><b style="font-size:14.5px">${boyle.player} · Hibs</b><div class="sub">${boyle.goals} league goals, joint top for Hibs</div></div></div></div><div class="why">Because you're all about the players</div></div>${teamNews()}`,
-          history: `${last5List()}${tableCard()}`,
+          numbers: playerCard(p.fav) + minutesCard(),
+          players: playerCard(p.fav) + simpleNumbers,
+          history: historyCard() + last5List(),
         }[p.pick];
         const wild = {
-          numbers: `<div class="card dash"><div class="k">+1 · A past meeting</div><div class="h" style="font-size:15px">Hibs 1–2 Rangers, Easter Road, ${fmtDate('2026-12-07')}: Naderi scored two penalties</div><div class="sub" style="color:#8a6a00;font-weight:700">Something different, to see if you like history too</div></div>`,
-          players: `<div class="card dash"><div class="k">+1 · The numbers</div><div class="h" style="font-size:15px">Rangers have won their last ${M.recent['62'].length} league games, and lost once all season</div><div class="sub" style="color:#8a6a00;font-weight:700">Something different, to see if you like stats too</div></div>`,
-          history: `<div class="card dash"><div class="k">+1 · Your player</div><div class="pl sm" style="margin-top:6px"><img src="${photo(p.fav)}" alt=""><div><b>${favP(p).name}</b><div class="sub">${favP(p).goals} goals, ${favP(p).tackles} tackles this season</div></div></div><div class="sub" style="color:#8a6a00;font-weight:700;margin-top:6px">Something different, to see if you like the players too</div></div>`,
+          numbers: `<div class="card dash"><div class="k">+1 · The history of this fixture</div><div class="h" style="font-size:15px">${M.h2hTotals.w} Rangers wins in ${M.h2hTotals.n} league meetings since ${M.h2hTotals.since.slice(0, 4)}</div><div class="sub">Latest: Hibs 1–2 Rangers, Easter Road, ${fmtDate('2026-12-07')}. Something different, to see if you like history too.</div></div>`,
+          players: `<div class="card dash"><div class="k">+1 · The history of this fixture</div><div class="h" style="font-size:15px">Rangers have won ${last5Wins} of the last 5 league meetings</div><div class="sub">Something different, to see if you like history too.</div></div>`,
+          history: `<div class="card dash"><div class="k">+1 · Your player</div><div class="pl sm" style="margin-top:6px"><img src="${photo(p.fav)}" alt=""><div><b>${favP(p).name}</b><div class="sub">${favP(p).goals} goals, ${favP(p).tackles} tackles this season. Something different, to see if you like the players too.</div></div></div></div>`,
         }[p.pick];
         return `${pageHead('Matchday-1 · Preview', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">${togo(1, p)}<div class="kb">Picked for you</div>${picked}${wild}</div>${backFoot()}`;
       } },
@@ -304,7 +305,7 @@
       note: 'The legend the fan picked in onboarding. Legends record real clips at the stadium, briefed and comfortable with what they say; nothing is AI-made. This is a placeholder.',
       club: 'Legends and their clips', logged: 'Played, watched to the end',
       render: (p) => `${pageHead('Matchday · Access', 'A message for you')}<div class="body"><div class="video tall"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>${p.legendFull} has a message for you</b><small>Your legend · 0:30 · real recording, placeholder here</small></div>
-        <div class="card"><div class="why" style="margin-top:0">Because you picked ${p.legendFull} as your legend</div></div></div>${backFoot()}` },
+        <div class="sub">Recorded for fans who picked ${p.legendFull}.</div></div>${backFoot()}` },
 
     { ch: 'after', title: 'The next morning: match cards on top', tags: ['real', 'fake'],
       note: 'Nothing arrives on match night. The next morning the fan sees up to 2 match cards, matched to how deep they go, with Gers waiting below. The match has not been played yet, so this result is an example.',
@@ -316,7 +317,7 @@
         const deep = {
           calum: `<div class="card"><div class="kb">Who was on top <span class="example">example</span></div><div class="stats"><div><b>1.9 v 1.1</b>xG</div><div><b>18 v 9</b>Shots</div><div><b>58%</b>Possession</div></div><div class="sub" style="margin-top:8px">The late goal fits the pattern: ${R.scoringMinutes['75-90']} of Rangers' ${R.goals} league goals before today came after 75 minutes.</div></div>`,
           aileen: `<div class="card"><div class="kb">Your player <span class="example">example</span></div><div class="pl" style="margin-top:6px"><img src="${photo(37337029)}" alt=""><div><div class="h" style="margin:0">Djeidi Gassama</div><div class="sub">Scored the winner · rated 8.0</div></div></div><div class="stats"><div><b>1</b>Goal</div><div><b>3</b>Key passes</div><div><b>4</b>Dribbles</div></div></div>`,
-          jim: `<div class="card"><div class="kb">For the record</div><div class="h" style="font-size:16px">Two wins over Hibs in seven days</div><div class="sub">The 2–1 at Easter Road last Sunday, then the final. You called it a draw.</div></div>`,
+          jim: '',
         }[p.id];
         return `${pageHead('After the final, Rangers 2–1 Hibs · Mon 14 Dec', 'Your match')}<div class="body">${story}${deep}
           <div class="card" style="border:2px solid #0032A0" data-next><div class="pl sm"><i class="gav"></i><div><b>Gers: got two minutes on your countdown?</b><div class="sub">Just below your cards</div></div></div></div></div>${backFoot()}`;
