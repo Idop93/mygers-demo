@@ -150,7 +150,7 @@
         <div class="h" style="font-size:20px">I'm Gers. Good to meet you.</div>
         <div class="say" style="font-size:15px">I'll be with you before every match: getting you ready two days out, picking what you'll want to see, and asking how it went after the final whistle.</div>
         <div class="say" style="font-size:15px">First, I'd like to get to know you a bit, so every countdown feels like yours. Tap, type, or skip anything you'd rather not say.</div>
-        <div class="ai-note">Heads up: I'm an AI, still in beta. I'm trying my best, but I might get the odd thing wrong.</div>
+        <div class="ai-note">Just so you know: I'm an AI, still in beta. I'm doing my best, but I might get the odd thing wrong.</div>
         <button class="btn" data-next style="margin-top:auto">Nice to meet you, Gers</button></div>` },
 
     { ch: 'in', title: 'Onboarding: how they follow a match', tags: ['fake'],
@@ -158,7 +158,7 @@
       club: 'The question set', logged: 'Each answer, saved to the fan\'s profile',
       render: (p) => {
         const opts = [['At Ibrox', 'Home games', football], ['In the pub', 'With mates', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 9a3 3 0 0 1-6 0z"/><path d="M12 15v6M9 21h6"/></svg>'], ['On TV at home', 'Or Rangers TV', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'], ['From abroad', 'However I can', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>']];
-        return `${gersHead('Getting to know you', 1)}<div class="body"><div class="say">Let's start easy.</div><div class="ask">How do you usually follow a Rangers match?</div>
+        return `${gersHead('Getting to know you', 1)}<div class="body"><div class="say">Let's start with an easy one.</div><div class="ask">How do you usually follow a Rangers match?</div>
         <div class="pick" data-single>${opts.map(([a, b, i]) => `<button class="pcard ${p.follow === a ? 'on' : ''}" data-next-soft><span class="ic">${i}</span><b>${a}</b>${b}</button>`).join('')}</div></div>${gersFoot(false)}`;
       } },
 
@@ -256,7 +256,7 @@
       render: (p) => {
         const intro = { numbers: "You're into the analytics, so here's Rangers v Hibs in numbers.", players: `${favP(p).name.split(' ').slice(-1)[0]} is your favourite player, so here's how he's doing.`, history: "You love the history, so here's this fixture over the years." }[p.pick];
         const card = { numbers: numbersCard(), players: playerCard(p.fav) + `<div class="card"><div class="k">Hibs' danger man</div><div class="pl sm" style="margin-top:6px"><img src="${photo(boyle.pid)}" alt=""><div><b>${boyle.player}</b><div class="sub">${boyle.goals} league goals, joint top for Hibs</div></div></div></div>`, history: historyCard() }[p.pick];
-        return `${gersHead('Matchday-2 · Cup final', 3)}<div class="body"><div class="say">${p.call[0]}–${p.call[1]} ${p.call[0] > p.call[1] ? 'to us' : ''}. I'll hold you to that.</div><div class="ask">${intro}</div>${card}
+        return `${gersHead('Matchday-2 · Cup final', 3)}<div class="body"><div class="say">${p.call[0]}–${p.call[1]}${p.call[0] > p.call[1] ? ' to us' : p.call[0] === p.call[1] ? ', honours even' : ''}. I'll hold you to that.</div><div class="ask">${intro}</div>${card}
         <div class="chips">${seeAll({ numbers: 'numbers', players: 'player', history: 'history' }[p.pick])}<button class="chip sm on" data-next>On to the game</button></div></div>${gersFoot()}`;
       } },
 
@@ -332,7 +332,7 @@
         const built = {
           calum: `<div class="card blue"><div class="k">Your call · 2–1, Naderi first</div><div class="h" style="font-size:20px">${naderi.pens} of Naderi's ${naderi.goals} league goals were penalties</div><div class="sub">Rangers have scored ${RS.pens[0]} of ${RS.pens[1]} league penalties this season. Both of his goals at Easter Road six days ago came from the spot.</div></div>`,
           aileen: `<div class="card blue"><div class="k">Your call · 2–0, Gassama first</div><div class="h" style="font-size:20px">Gassama is due one: ${gas.goals} league goal from ${gas.xg} expected</div><div class="sub">For 2–0, Rangers need a clean sheet. Hibs have failed to score in ${HS.noGoal} of their ${HS.won + HS.drawn + HS.lost} league games.</div></div>`,
-          jim: `<div class="card blue"><div class="k">Your call · 1–1</div><div class="h" style="font-size:20px">Rangers and Hibs have drawn 1–1 ${ones.length} times since 2005</div><div class="sub">The last one: ${score(ones[0])}, ${fmtDate(ones[0].date)}. In a final, 1–1 means extra time, then maybe penalties.</div></div>`,
+          jim: `<div class="card blue"><div class="k">Your call · 1–1</div><div class="h" style="font-size:20px">Rangers and Hibs have drawn 1–1 ${['no', 'once', 'twice', 'three', 'four', 'five', 'six'][ones.length] || ones.length}${ones.length > 2 ? ' times' : ''} since 2005</div><div class="sub">The last one: ${score(ones[0])}, ${fmtDate(ones[0].date)}. In a final, 1–1 means extra time, then maybe penalties.</div></div>`,
         }[p.id];
         return `${pageHead('Matchday-1 · Preview', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body"><div class="kb">Built on you</div>${built}
         <div class="kb">Fan pulse</div><div class="card"><div class="h" style="font-size:16px;margin-top:0">Confident about tomorrow?</div><div class="scale" data-single>${[1, 2, 3, 4, 5].map((n) => `<span class="${n === p.confidence ? 'on' : ''}">${n}</span>`).join('')}</div><div class="slider-l" style="margin-top:4px"><span>Nervy</span><span>Confident</span></div></div>
@@ -364,7 +364,8 @@
       render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final · today ${p.tz === 'UK' ? '15:00' : '10:00'}</div></div>
         <div class="legend-intro"><small>JUST FOR YOU, ${p.name.toUpperCase()}</small><b>${p.legendFull} has a message for you</b><span>Your all-time legend, on the morning of the final.</span></div>
-        <div class="video tall photo" style="--bg:url(img/photos/${p.legend.toLowerCase()}-hero.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>Over to you, ${p.legend}</b><small>0:30 · real recording, placeholder here</small></div></div>${backFoot()}` },
+        <div class="realnote"><i class="gav sm"></i><span>A wee word from me: I'm the AI round here, but this is the real thing. ${p.legendFull} recorded it himself, just for fans like you. Enjoy, ${p.name}.</span></div>
+        <div class="video photo" style="min-height:270px;--bg:url(img/photos/${p.legend.toLowerCase()}-hero.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>Over to you, ${p.legend}</b><small>0:30 · real recording, placeholder here</small></div></div>${backFoot()}` },
 
     { ch: 'after', title: 'The next morning: match cards on top', tags: ['real', 'fake'],
       note: 'Nothing arrives on match night. The next morning the fan sees up to 2 match cards, matched to how deep they go, with Gers waiting below. The match has not been played yet, so this result is an example.',
@@ -394,7 +395,7 @@
         ${bub(`Morning ${p.name}! ${RESULT.rangers}–${RESULT.opp}, and the cup's ours${p.call[0] === 2 && p.call[1] === 1 ? ', and you called it' : ''}. Got two minutes? I'd love to hear how your cup final countdown felt.`)}
         ${bub('First one: which day did you enjoy most?')}${me(p.id === 'jim' ? 'Matchday-1, the old results' : 'Matchday')}
         ${bub('What made it the best one?')}${me({ calum: 'The McCoist message was class. Didn\'t expect that', aileen: 'Seeing Gassama\'s numbers before the game, then he scored!', jim: 'Seeing the old results against Hibs. More of that' }[p.id])}
-        ${bub('Love that. And was there anything you skipped, or would cut?')}
+        ${bub('Magic. And was there anything you skipped, or would cut?')}
         ${p.id === 'calum' ? me('Can I get tickets for the Hearts game through this?') + `<div class="bub refuse"><div class="who"><i class="gav sm"></i>Gers <span>· feedback</span></div>I can't help with tickets here. The club ticket office can: <a href="#">[club ticket office link]</a></div>` + bub('Back to your countdown: anything you skipped, or would cut?') + me('The prep game was a bit long') : me({ aileen: 'Nothing, but a 10am kick-off is early here!', jim: 'The quick game was hard on my eyes. Bigger writing?' }[p.id])}
         </div>${ansFoot()}` },
 
