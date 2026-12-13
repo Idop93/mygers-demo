@@ -364,7 +364,7 @@
       render: (p) => `${pageHead('Matchday · Access', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
         <div class="togo big"><span class="n">MATCHDAY</span><div class="m"><b>Rangers v Hibs</b>Cup final · today ${p.tz === 'UK' ? '15:00' : '10:00'}</div></div>
         <div class="legend-intro"><small>JUST FOR YOU, ${p.name.toUpperCase()}</small><b>${p.legendFull} has a message for you</b><span>Your all-time legend, on the morning of the final.</span></div>
-        <div class="realnote"><i class="gav sm"></i><span>A wee word from me: I'm the AI round here, but this is the real thing. ${p.legendFull} recorded it himself, just for fans like you. Enjoy, ${p.name}.</span></div>
+        <div class="realnote"><i class="gav sm"></i><span>A wee word from me: I'm the AI round here, but this is the real deal. ${p.legendFull} recorded it himself, just for fans like you. Enjoy, ${p.name}.</span></div>
         <div class="video photo" style="min-height:270px;--bg:url(img/photos/${p.legend.toLowerCase()}-hero.jpg)"><span class="ph">DUMMY CLIP</span><span class="play">${play}</span><b>Over to you, ${p.legend}</b><small>0:30 · real recording, placeholder here</small></div></div>${backFoot()}` },
 
     { ch: 'after', title: 'The next morning: match cards on top', tags: ['real', 'fake'],
