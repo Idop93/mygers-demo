@@ -52,21 +52,21 @@
       email: 'c.m*****@example.com', number: 'RFC-0417-2093', follow: 'At Ibrox', interests: ['Form and stats', 'Tactics'],
       depth: 2, legend: 'McCoist', legendFull: 'Ally McCoist', fav: 37538366, opens: '07:30', pick: 'numbers',
       call: [2, 1], first: 'Naderi', plans: { where: 'Hampden', with: 'Dad, Jamie and Ross', before: 'A pint on the south side, about 13:00' },
-      kickoff: '15:00', kickLabel: 'Hampden', before: 'Pre-match pint', confidence: 4, looking: 'The tactical battle',
+      kickoff: '15:00', kickLabel: 'Hampden', before: 'Have a pre-match pint', confidence: 4, looking: 'The tactical battle',
     },
     aileen: {
       id: 'aileen', name: 'Aileen', init: 'A', age: 41, where: 'Toronto', tz: 'Toronto', type: 'Watches from abroad · all about the players',
       email: 'a.b*****@example.com', number: 'RFC-2210-5841', follow: 'From abroad', interests: ['The players', 'Inside the club'],
       depth: 1, legend: 'Laudrup', legendFull: 'Brian Laudrup', fav: 37337029, opens: '07:00', pick: 'players',
       call: [2, 0], first: 'Gassama', plans: { where: 'A bar on Queen St W, Toronto', with: 'The Toronto supporters club', before: 'Build-up show first' },
-      kickoff: '10:00', kickLabel: 'Toronto time', before: 'Build-up show', confidence: 5, looking: 'The players',
+      kickoff: '10:00', kickLabel: 'Toronto time', before: 'Watch the build-up show', confidence: 5, looking: 'The players',
     },
     jim: {
       id: 'jim', name: 'Jim', init: 'J', age: 67, where: 'Paisley', tz: 'UK', type: 'Watches at home · loves the history',
       email: 'j.r*****@example.com', number: 'RFC-0088-1176', follow: 'On TV at home', interests: ['Fixture history', 'Inside the club'],
       depth: 0, legend: 'McGregor', legendFull: 'Allan McGregor', fav: 2158212, opens: '09:00', pick: 'history',
       call: [1, 1], first: "Can't call it", plans: { where: 'At home, on Premier Sports', with: 'My wife, and the grandson on the phone', before: 'Prefer not to share' },
-      kickoff: '15:00', kickLabel: 'on Premier Sports', before: 'Build-up show', confidence: 3, looking: 'The atmosphere',
+      kickoff: '15:00', kickLabel: 'on Premier Sports', before: 'Watch the build-up show', confidence: 3, looking: 'The atmosphere',
     },
   };
   const ORDER = ['calum', 'aileen', 'jim'];
@@ -343,7 +343,7 @@
       note: 'One optional tap shapes their matchday morning. "How MyGers feel" and "How MyGers called it" only show once 10 fans have answered, and never show one fan\'s answer. The totals here are made up.',
       club: 'Minimum answers before totals show', logged: 'Before kick-off answer',
       render: (p) => `${pageHead('Matchday-1 · Preview', 'Cup final · v Hibs <img src="' + crest(OID) + '" class="crestimg" alt="">')}<div class="body">
-        <div class="card"><div class="h" style="font-size:16px;margin-top:0">Before kick-off tomorrow I'll...</div><div class="sub" style="margin-bottom:8px">Optional</div>${chips(['Wear the strip', 'Pre-match pint', 'Food at the ground', 'Build-up show', 'Travel in'], p.before)}</div>
+        <div class="card"><div class="h" style="font-size:16px;margin-top:0">Before kick-off tomorrow I'll...</div><div class="sub" style="margin-bottom:8px">Optional</div>${chips(['Wear the strip', 'Have a pre-match pint', 'Eat at the ground', 'Watch the build-up show', 'Travel in'], p.before)}</div>
         <div class="card"><div class="k">How MyGers feel · 19 answers <span class="example">made up</span></div>
         <div class="hbar"><span>Confident (4–5)</span><div class="t"><i style="width:63%"></i></div><b>63%</b></div><div class="hbar"><span>In between (3)</span><div class="t"><i style="width:26%"></i></div><b>26%</b></div><div class="hbar"><span>Nervy (1–2)</span><div class="t"><i style="width:11%"></i></div><b>11%</b></div></div>
         <div class="card"><div class="k">How MyGers called it</div><div class="row2"><span>Most picked</span><b>2–1 · Naderi first</b></div><div class="row2"><span>Your call</span><b>${p.call[0]}–${p.call[1]} · ${firstLabel(p)}</b></div></div></div>${backFoot()}` },
